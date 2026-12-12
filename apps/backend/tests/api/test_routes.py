@@ -1,6 +1,8 @@
 """API route tests with fake storage/refresh dependencies (no network)."""
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 import pytest
@@ -13,13 +15,19 @@ from app.storage import StoredSnapshot
 from tests.storage.helpers import data
 
 GIST_URL = "https://gist.github.com/g1"
+NO_PROFILE_FILE = Path("does-not-exist/profile.json")
 
 
 class FakeStore:
     gist_id = "g1"
+    synced: list = []  # owners the route asked to store in the Gist
 
     async def gist_url(self) -> str | None:
         return GIST_URL
+
+    async def sync_owner(self, owner) -> bool:
+        self.synced.append(owner)
+        return True
 
 
 class FakeService:
@@ -41,13 +49,17 @@ def stored(platform: str = "codeforces") -> StoredSnapshot:
 @pytest.fixture
 def api():
     overrides = app.dependency_overrides
+    FakeStore.synced.clear()
 
     def configure(result: RefreshResult | None = None, settings: Settings | None = None):
         overrides[get_store] = FakeStore
         overrides[get_refresh_service] = lambda: FakeService(
             result or RefreshResult("codeforces", RefreshStatus.FRESH, None, "no snapshot")
         )
-        overrides[get_settings] = lambda: settings or Settings(_env_file=None)
+        # Default: no profile.json, so the repo's real one never leaks into a test.
+        overrides[get_settings] = lambda: settings or Settings(
+            _env_file=None, profile_file=NO_PROFILE_FILE
+        )
         return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
 
     yield configure
@@ -62,6 +74,7 @@ async def test_profile_returns_public_gist_url(api):
         "gist_id": "g1",
         "gist_url": GIST_URL,
         "configured_platforms": [],
+        "owner": None,
     }
 
 
@@ -70,6 +83,87 @@ async def test_profile_lists_platforms_with_env_setup(api):
         response = await client.get("/api/profile")
     assert response.status_code == 200
     assert response.json()["configured_platforms"] == ["codeforces"]
+
+
+def write_profile(tmp_path: Path, content: object) -> Path:
+    path = tmp_path / "profile.json"
+    path.write_text(json.dumps(content) if not isinstance(content, str) else content, "utf-8")
+    return path
+
+
+async def test_profile_returns_owner_from_profile_json_and_syncs_it_to_gist(api, tmp_path):
+    path = write_profile(
+        tmp_path,
+        {
+            "name": "  Ada Lovelace ",
+            "headline": "Full Stack Developer",
+            "location": "India",
+            "organization": "KIIT",
+            "joined_year": 2024,
+            "links": {"linkedin": "https://linkedin.com/in/ada"},
+        },
+    )
+    async with api(settings=Settings(_env_file=None, profile_file=path)) as client:
+        response = await client.get("/api/profile")
+    owner = response.json()["owner"]
+    assert owner["name"] == "Ada Lovelace"
+    assert owner["headline"] == "Full Stack Developer"
+    assert owner["location"] == "India"
+    assert owner["organization"] == "KIIT"
+    assert owner["joined_year"] == 2024
+    assert owner["links"]["linkedin"] == "https://linkedin.com/in/ada"
+    assert owner["bio"] is None
+    assert [o.name for o in FakeStore.synced] == ["Ada Lovelace"]
+
+
+async def test_profile_env_override_wins_over_profile_json(api, tmp_path):
+    path = write_profile(tmp_path, {"name": "From File", "location": "India"})
+    settings = Settings(_env_file=None, profile_file=path, profile_name="From Env")
+    async with api(settings=settings) as client:
+        response = await client.get("/api/profile")
+    owner = response.json()["owner"]
+    assert owner["name"] == "From Env"
+    assert owner["location"] == "India"
+
+
+async def test_profile_without_any_owner_details_does_not_touch_gist(api):
+    async with api() as client:
+        response = await client.get("/api/profile")
+    assert response.json()["owner"] is None
+    assert FakeStore.synced == []
+
+
+async def test_profile_owner_falls_back_to_github_avatar_and_link(api):
+    settings = Settings(_env_file=None, profile_file=NO_PROFILE_FILE, github_username="ada")
+    async with api(settings=settings) as client:
+        response = await client.get("/api/profile")
+    owner = response.json()["owner"]
+    assert owner["avatar_url"] == "https://github.com/ada.png"
+    assert owner["links"]["github"] == "https://github.com/ada"
+
+
+async def test_profile_owner_drops_unsafe_links(api, tmp_path):
+    path = write_profile(
+        tmp_path,
+        {
+            "name": "Ada",
+            "links": {"portfolio": "javascript:alert(1)", "youtube": "not a url"},
+        },
+    )
+    async with api(settings=Settings(_env_file=None, profile_file=path)) as client:
+        response = await client.get("/api/profile")
+    assert response.status_code == 200
+    links = response.json()["owner"]["links"]
+    assert links["portfolio"] is None
+    assert links["youtube"] is None
+
+
+async def test_profile_survives_a_broken_profile_json(api, tmp_path):
+    path = write_profile(tmp_path, "{ not json")
+    async with api(settings=Settings(_env_file=None, profile_file=path)) as client:
+        response = await client.get("/api/profile")
+    assert response.status_code == 200
+    assert response.json()["owner"] is None
 
 
 async def test_refresh_returns_updated_json_and_file_link(api):

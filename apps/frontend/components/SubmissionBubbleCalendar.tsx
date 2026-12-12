@@ -6,7 +6,9 @@ import { arc, pie, type PieArcDatum } from "d3-shape";
 import { utcSunday } from "d3-time";
 import { useMemo, useState, type ReactNode } from "react";
 import { buildDayMatrix, type DayCell } from "@/lib/day-matrix";
+import type { FirstAcceptedView } from "@/lib/first-accepted";
 import type { PlatformData } from "@/lib/types";
+import { ThemedSelect } from "./ThemedSelect";
 import styles from "./SubmissionBubbleCalendar.module.css";
 
 const DAY_MS = 86_400_000;
@@ -35,6 +37,14 @@ const dateFormatter = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZ
 
 type Mode = "donut" | "tint";
 
+/** Which days the calendar draws: every submission, or only each problem's first accepted one. */
+type Filter = "all" | "first";
+
+const FILTER_OPTIONS: Array<{ value: Filter; label: string }> = [
+  { value: "all", label: "All submissions" },
+  { value: "first", label: "First accepted only" },
+];
+
 interface PlacedDay {
   date: string;
   x: number;
@@ -50,8 +60,13 @@ function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-function describeDay(date: string, cell: DayCell | undefined): string {
+function describeDay(date: string, cell: DayCell | undefined, firstOnly: boolean): string {
   const label = dateFormatter.format(new Date(`${date}T00:00:00Z`));
+  if (firstOnly) {
+    return cell
+      ? `${label} · ${plural(cell.total, "problem")} solved for the first time`
+      : `${label} · no first solves`;
+  }
   if (!cell) return `${label} · no submissions`;
   if (!cell.splitKnown || cell.accepted === null || cell.failed === null) {
     return `${label} · ${plural(cell.total, "submission")} · pass/fail split unavailable`;
@@ -98,6 +113,16 @@ function DayMark({ cell, radius, mode }: DayMarkProps) {
 
 export interface SubmissionBubbleCalendarProps {
   snapshot: PlatformData;
+
+  /** Heading text. Defaults to "Submission Rhythm". */
+  title?: string;
+
+  /**
+   * Each problem's first accepted submission, when known. When given, a dropdown lets the
+   * viewer switch from "All submissions" to "First accepted only". Without it (or when no
+   * problem has a first-solve time) the dropdown is not shown.
+   */
+  firstAccepted?: FirstAcceptedView | null;
 }
 
 /**
@@ -105,11 +130,24 @@ export interface SubmissionBubbleCalendarProps {
  * days with a known pass/fail split are drawn as an accepted/failed donut (or tinted by pass
  * rate). Days without verdict data stay neutral instead of guessing.
  */
-export function SubmissionBubbleCalendar({ snapshot }: SubmissionBubbleCalendarProps) {
-  const matrix = useMemo(() => buildDayMatrix(snapshot), [snapshot]);
+export function SubmissionBubbleCalendar({
+  snapshot,
+  title = "Submission Rhythm",
+  firstAccepted = null,
+}: SubmissionBubbleCalendarProps) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const firstOnly = filter === "first" && firstAccepted !== null;
+  const matrix = useMemo(
+    () => buildDayMatrix(firstOnly && firstAccepted ? firstAccepted.snapshot : snapshot),
+    [snapshot, firstAccepted, firstOnly],
+  );
   const [pickedYear, setPickedYear] = useState<number | null>(null);
-  const [mode, setMode] = useState<Mode>("donut");
+  const [pickedMode, setMode] = useState<Mode>("donut");
   const [activeDate, setActiveDate] = useState<string | null>(null);
+
+  // First solves are all accepted, so a solid bubble reads better than a one-colour donut.
+  const mode: Mode = firstOnly ? "tint" : pickedMode;
+  const noun = firstOnly ? "first solve" : "submission";
 
   if (matrix.days.length === 0) return null;
 
@@ -162,22 +200,41 @@ export function SubmissionBubbleCalendar({ snapshot }: SubmissionBubbleCalendarP
   const height = TOP + 7 * PITCH + 4;
 
   const note =
-    matrix.splitDays === 0
-      ? "This platform reports daily volume only, so pass/fail is not shown."
-      : matrix.splitDays < matrix.days.length
-        ? `Pass/fail split is known for ${plural(matrix.splitDays, "recent active day")}; older days show volume only.`
-        : null;
+    firstOnly && firstAccepted
+      ? firstAccepted.known < firstAccepted.total
+        ? `${firstAccepted.known} of ${firstAccepted.total} solved problems have a known first-solve date; the rest are not drawn.`
+        : null
+      : matrix.splitDays === 0
+        ? "This platform reports daily volume only, so pass/fail is not shown."
+        : matrix.splitDays < matrix.days.length
+          ? `Pass/fail split is known for ${plural(matrix.splitDays, "recent active day")}; older days show volume only.`
+          : null;
 
   return (
     <section className={styles.panel} aria-labelledby="bubble-calendar-title">
       <div className={styles.header}>
-        <h2 id="bubble-calendar-title">Submission Rhythm</h2>
+        <h2 id="bubble-calendar-title">{title}</h2>
         <span className={styles.summary}>
-          {plural(yearTotal, "submission")} on {plural(yearDays.length, "active day")} in {year}
+          {plural(yearTotal, noun)} on {plural(yearDays.length, "active day")} in {year}
         </span>
       </div>
 
       <div className={styles.controls}>
+        {firstAccepted ? (
+          <label className={styles.filter}>
+            <span>Show</span>
+            <ThemedSelect<Filter>
+              label="Which submissions to show"
+              value={filter}
+              options={FILTER_OPTIONS}
+              onChange={(next) => {
+                setFilter(next);
+                setActiveDate(null);
+              }}
+            />
+          </label>
+        ) : null}
+
         {matrix.years.length > 1 ? (
           <div className={styles.group} role="group" aria-label="Year">
             {[...matrix.years].reverse().map((value) => (
@@ -194,7 +251,7 @@ export function SubmissionBubbleCalendar({ snapshot }: SubmissionBubbleCalendarP
           </div>
         ) : null}
 
-        {matrix.splitDays > 0 ? (
+        {!firstOnly && matrix.splitDays > 0 ? (
           <div className={styles.group} role="group" aria-label="Pass/fail style">
             {(["donut", "tint"] as const).map((value) => (
               <button
@@ -216,7 +273,7 @@ export function SubmissionBubbleCalendar({ snapshot }: SubmissionBubbleCalendarP
           className={styles.svg}
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`Submission calendar for ${year}: ${plural(yearTotal, "submission")} on ${plural(yearDays.length, "active day")}`}
+          aria-label={`${firstOnly ? "First-solve" : "Submission"} calendar for ${year}: ${plural(yearTotal, noun)} on ${plural(yearDays.length, "active day")}`}
           onPointerLeave={(event) => {
             if (event.pointerType === "mouse") setActiveDate(null);
           }}
@@ -265,11 +322,13 @@ export function SubmissionBubbleCalendar({ snapshot }: SubmissionBubbleCalendarP
       </div>
 
       <p className={styles.caption} aria-live="polite">
-        {activeDate ? describeDay(activeDate, byDate.get(activeDate)) : "Hover or tap a day for details."}
+        {activeDate
+          ? describeDay(activeDate, byDate.get(activeDate), firstOnly)
+          : "Hover or tap a day for details."}
       </p>
 
       <div className={styles.legend}>
-        {matrix.splitDays > 0 ? (
+        {!firstOnly && matrix.splitDays > 0 ? (
           <>
             <span className={styles.legendItem}>
               <span className={`${styles.dot} ${styles.dotOk}`} aria-hidden="true" />
@@ -281,15 +340,26 @@ export function SubmissionBubbleCalendar({ snapshot }: SubmissionBubbleCalendarP
             </span>
           </>
         ) : null}
+        {firstOnly ? (
+          <span className={styles.legendItem}>
+            <span className={`${styles.dot} ${styles.dotOk}`} aria-hidden="true" />
+            Problem solved for the first time
+          </span>
+        ) : (
+          <span className={styles.legendItem}>
+            <span className={`${styles.dot} ${styles.dotNone}`} aria-hidden="true" />
+            Volume only
+          </span>
+        )}
         <span className={styles.legendItem}>
-          <span className={`${styles.dot} ${styles.dotNone}`} aria-hidden="true" />
-          Volume only
+          Bigger bubble = more {firstOnly ? "first solves" : "submissions"}
         </span>
-        <span className={styles.legendItem}>Bigger bubble = more submissions</span>
-        <span className={styles.legendItem}>
-          <span className={`${styles.dot} ${styles.dotPulse}`} aria-hidden="true" />
-          Pulse = current streak / busiest day
-        </span>
+        {!firstOnly ? (
+          <span className={styles.legendItem}>
+            <span className={`${styles.dot} ${styles.dotPulse}`} aria-hidden="true" />
+            Pulse = current streak / busiest day
+          </span>
+        ) : null}
       </div>
 
       {note ? <p className={styles.note}>{note}</p> : null}

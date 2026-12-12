@@ -5,7 +5,13 @@ import { clearPlatformCache } from "./platform-cache";
 import { clearProfileCache, readProfileCache } from "./profile-cache";
 import { SYNC_CONCURRENCY } from "./refresh-queue";
 import { compareUpdatedAt, useDashboardData, type DashboardData } from "./use-dashboard-data";
-import type { ProfileResponse, RefreshResponse, RefreshStatus, StoredSnapshot } from "./types";
+import type {
+  OwnerProfile,
+  ProfileResponse,
+  RefreshResponse,
+  RefreshStatus,
+  StoredSnapshot,
+} from "./types";
 
 // happy-dom does not always expose the static `AbortSignal.timeout` that lib/gist-sync.ts uses.
 // The value only matters for real network aborts, so a never-aborting signal is fine here.
@@ -199,6 +205,18 @@ const PLATFORM_PREFIX = "dpa:platform:v1:";
 const GIST_ID = "gistid123";
 const GIST_URL = `https://gist.github.com/octocat/${GIST_ID}`;
 const GIST_URL_2 = "https://gist.github.com/octocat/gistid456";
+
+const EMPTY_OWNER: OwnerProfile = {
+  name: null,
+  username: null,
+  headline: null,
+  bio: null,
+  avatar_url: null,
+  location: null,
+  organization: null,
+  joined_year: null,
+  links: { github: null, linkedin: null, youtube: null, portfolio: null },
+};
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
@@ -693,8 +711,10 @@ describe("useDashboardData Gist-first initial load & sync", () => {
   });
 
   it("20. all-valid TTL after gist sync (incl. equal-instant skip): zero backend calls", async () => {
-    const cachedAlphaTime = "2026-12-09T14:00:00.000Z";
-    const gistAlphaTime = "2026-12-09T14:00:00Z"; // equal instant, different format
+    // One hour ago, whole seconds, so the same instant can be written in two formats.
+    // (Was a hardcoded 2026-12-09 date, which fell outside the 24h TTL once that day passed.)
+    const cachedAlphaTime = new Date(Math.floor((Date.now() - 3_600_000) / 1000) * 1000).toISOString();
+    const gistAlphaTime = cachedAlphaTime.replace(".000Z", "Z"); // equal instant, different format
     const cachedAlpha = snapshot("alpha", freshUpdatedAt(), 1);
     cachedAlpha.updated_at = cachedAlphaTime;
     const cachedBeta = snapshot("beta", expiredUpdatedAt(), 1);
@@ -720,6 +740,51 @@ describe("useDashboardData Gist-first initial load & sync", () => {
     expect(totalSolved(result, "alpha")).toBe(1);
     expect(fake.refreshCalls()).toBe(0);
     expect(fake.count("/api/profile")).toBe(0);
+  });
+
+  it("owner: cold start reads profile.json from the gist, ahead of the backend profile's owner", async () => {
+    fake.autoProfile(() => ({
+      ...profilePayload(["alpha"]),
+      owner: { ...EMPTY_OWNER, name: "From Backend" },
+    }));
+    fake.autoGist(() =>
+      jsonResponse({
+        files: {
+          "alpha.json": { content: JSON.stringify(snapshot("alpha", freshUpdatedAt(), 1)) },
+          "profile.json": { content: JSON.stringify({ ...EMPTY_OWNER, name: "From Gist" }) },
+        },
+      }),
+    );
+
+    const { result } = renderHarness();
+    await waitFor(() => expect(result.current.phase).toBe("finishing"));
+
+    expect(result.current.owner?.name).toBe("From Gist");
+    expect(result.current.platforms).toEqual(["alpha"]); // profile.json is not a platform
+    expect(fake.refreshCalls()).toBe(0);
+  });
+
+  it("owner: falls back to the backend profile's owner when the gist has no profile.json", async () => {
+    fake.autoProfile(() => ({
+      ...profilePayload(["alpha"]),
+      owner: { ...EMPTY_OWNER, name: "From Backend" },
+    }));
+    fake.autoGist(() => gistBody({ alpha: snapshot("alpha", freshUpdatedAt(), 1) }));
+
+    const { result } = renderHarness();
+    await waitFor(() => expect(result.current.phase).toBe("finishing"));
+
+    expect(result.current.owner?.name).toBe("From Backend");
+  });
+
+  it("owner: is null when neither the gist nor the backend has one", async () => {
+    fake.autoProfile(() => profilePayload(["alpha"]));
+    fake.autoGist(() => gistBody({ alpha: snapshot("alpha", freshUpdatedAt(), 1) }));
+
+    const { result } = renderHarness();
+    await waitFor(() => expect(result.current.phase).toBe("finishing"));
+
+    expect(result.current.owner).toBeNull();
   });
 
   it("21. all-expired: every configured platform is queued for a backend refresh", async () => {

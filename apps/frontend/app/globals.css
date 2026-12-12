@@ -66,9 +66,10 @@ h2 {
 }
 
 .wrap {
-  max-width: 1080px;
+  /* Most of the width, with a comfortable side margin; capped so ultra-wide screens stay readable. */
+  max-width: 1800px;
   margin: 0 auto;
-  padding: 32px 16px 80px;
+  padding: 28px clamp(20px, 4vw, 64px) 80px;
 }
 
 .eyebrow {
@@ -77,18 +78,6 @@ h2 {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: clamp(30px, 6vw, 52px);
-  line-height: 1.05;
-}
-
-.lede {
-  max-width: 640px;
-  margin: 10px 0 0;
-  color: var(--mute);
 }
 
 .card {
@@ -199,6 +188,211 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* --- Profile header ------------------------------------------------------
+   A dark ink band across the top of the page: white dot grid, two soft glows (lavender and
+   pink, the theme's accents) and rounded bottom corners. It breaks out of .wrap's side
+   padding to reach the screen edges, then pads its content back in line with the page. */
+
+.profile-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  /* Cancel .wrap's top padding and side margin so the band is flush with the screen. */
+  margin: -28px calc(50% - 50vw) 0;
+  padding: 40px calc(50vw - 50%) 44px;
+  overflow: hidden;
+  border-radius: 0 0 32px 32px;
+  background-color: #17143d;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(143, 141, 247, 0.42), transparent 46%),
+    radial-gradient(circle at 92% 110%, rgba(255, 95, 168, 0.3), transparent 44%),
+    radial-gradient(rgba(255, 255, 255, 0.2) 1.3px, transparent 1.6px);
+  background-size: auto, auto, 22px 22px;
+  box-shadow: 0 6px 0 var(--sk-soft);
+  color: #ffffff;
+}
+
+.profile-header__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border: var(--sk-bw) solid #ffffff;
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: 4px 5px 0 var(--sk-acc);
+  color: var(--sk-ink);
+  font: italic 800 30px/1 var(--sk-heading);
+}
+
+.profile-header__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-header__main {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-header__name {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.1;
+}
+
+.profile-header__username {
+  color: var(--sk-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-header__headline {
+  margin: 2px 0 0;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.profile-header__bio {
+  max-width: 70ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+}
+
+.profile-header__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-header__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 2px 3px 0 var(--sk-pri);
+  color: var(--sk-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-header__chip--link {
+  transition: transform 0.18s var(--sk-pop), box-shadow 0.18s var(--sk-pop);
+}
+
+.profile-header__chip--link:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 var(--sk-acc);
+}
+
+.profile-header__icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The tiles and the social buttons sit side by side; no dividers between them. */
+.profile-header__tiles,
+.profile-header__links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-header__tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px 12px 14px;
+  border: 2px solid #ffffff;
+  border-radius: var(--sk-r);
+  background: #ffffff;
+  box-shadow: 3px 4px 0 var(--sk-pri);
+}
+
+.profile-header__tile-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--sk-ink);
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--sk-ink);
+}
+
+.profile-header__tile-icon .profile-header__icon {
+  width: 20px;
+  height: 20px;
+}
+
+.profile-header__tile strong {
+  display: block;
+  color: var(--sk-ink);
+  font: italic 800 16px/1.15 var(--sk-heading);
+  white-space: nowrap;
+}
+
+.profile-header__tile span:not(.profile-header__tile-icon) {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-header__link {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: var(--sk-bw) solid #ffffff;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 3px 4px 0 var(--sk-pri);
+  color: var(--sk-ink);
+  font: italic 800 15px/1 var(--sk-heading);
+  text-decoration: none;
+  transition: transform 0.18s var(--sk-pop), box-shadow 0.18s var(--sk-pop);
+}
+
+.profile-header__link svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.profile-header__link:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 7px 0 var(--sk-acc);
+}
+
+.profile-header__link:active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--sk-acc);
 }
 
 /* --- Loading screen ------------------------------------------------------ */
@@ -521,6 +715,13 @@ a.dashboard-header__username:hover {
   gap: 18px 16px;
 }
 
+/* Wide screens: all seven stats sit in one row (fewer tiles simply share the row). */
+@media (min-width: 1360px) {
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+
 .stat-card {
   display: flex;
   flex-direction: column;
@@ -580,10 +781,216 @@ a.dashboard-header__username:hover {
   color: var(--mute);
 }
 
+/* --- Unified tab sections --------------------------------------------------
+   A .u-section wraps one block of the unified tab. One that rendered nothing is hidden, so it
+   leaves no gap. */
+
+.u-section:empty {
+  display: none;
+}
+
+/* The Overview heading is the only one that sits outside a card. */
+.u-heading {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+/* Arena beside Coding Activity on wide screens; stacked on narrow ones. */
+.u-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .u-band {
+    grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr);
+  }
+
+  /* If one of the two has nothing to show, the other takes the whole row. */
+  .u-band:has(> .u-section:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A group (Analytics) is one section holding several cards under a single heading. */
+.u-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.u-group > .u-heading {
+  margin: 0;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+/* Analytics beside Platform Contribution on wide screens; stacked otherwise. */
+@media (min-width: 1400px) {
+  .u-band--analytics {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .u-band--analytics > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.analytics-card__note {
+  margin: 0;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* Top topics: label, a bar, and the count. */
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 9em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.topic-row__label {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topic-row__track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border: 2px solid var(--sk-ink);
+  border-radius: 999px;
+  background: var(--sk-card);
+}
+
+.topic-row__fill {
+  display: block;
+  height: 100%;
+  background: var(--sk-pri);
+}
+
+.topic-row__count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recent activity: two columns of rows on wide screens. */
+.recent__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1100px) {
+  .recent__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.recent-row__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--sk-ink);
+  border-radius: 50%;
+  background: var(--chip);
+  font: italic 800 14px/1 var(--sk-heading);
+}
+
+.recent-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-row__title,
+.recent-row__meta {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-row__title {
+  font-weight: 800;
+}
+
+.recent-row__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.recent-row__title a:hover {
+  text-decoration: underline;
+}
+
+.recent-row__meta {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.recent-row__platform {
+  text-transform: capitalize;
+}
+
+.recent-row__status {
+  flex: none;
+  max-width: 9em;
+  overflow: hidden;
+  padding: 3px 12px;
+  border: 2px solid var(--sk-ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-row__status--ok {
+  background: #c9f3e8;
+}
+
+.recent-row__status--fail {
+  background: var(--err-bg);
+}
+
 /* --- Difficulty breakdown ------------------------------------------------ */
 
 .difficulty,
-.squad {
+.squad,
+.analytics-card,
+.recent {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -596,7 +1003,9 @@ a.dashboard-header__username:hover {
 
 .difficulty__header,
 .squad__header,
-.arena__header {
+.arena__header,
+.analytics-card__header,
+.recent__header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -605,14 +1014,18 @@ a.dashboard-header__username:hover {
 
 .difficulty__header h2,
 .squad__header h2,
-.arena__header h2 {
+.arena__header h2,
+.analytics-card__header h2,
+.recent__header h2 {
   margin: 0;
   font-size: 16px;
 }
 
 .difficulty__header span,
 .squad__header span,
-.arena__header span {
+.arena__header span,
+.analytics-card__header span,
+.recent__header span {
   color: var(--mute);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -790,7 +1203,16 @@ a.dashboard-header__username:hover {
 /* --- Unified tab: squad lineup & note ------------------------------------ */
 
 .overview__note {
-  margin-top: -6px;
+  /* Sits below the stat cards (and their offset shadow), never over them. */
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+
+.squad-card__count {
+  margin: 0;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .squad__grid {

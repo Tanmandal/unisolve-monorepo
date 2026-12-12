@@ -146,6 +146,32 @@ export interface ProfileResponse {
    * Platforms with usernames or credentials configured in the backend.
    */
   configured_platforms: string[];
+
+  /**
+   * Public details about the profile owner (from the backend's profile.json). Null or
+   * missing when none are configured, and missing in profiles cached by older versions.
+   */
+  owner?: OwnerProfile | null;
+}
+
+export interface OwnerLinks {
+  github: string | null;
+  linkedin: string | null;
+  youtube: string | null;
+  portfolio: string | null;
+}
+
+/** Mirrors apps/backend/app/models/owner.py. Also stored as profile.json in the Gist. */
+export interface OwnerProfile {
+  name: string | null;
+  username: string | null;
+  headline: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  location: string | null;
+  organization: string | null;
+  joined_year: number | null;
+  links: OwnerLinks;
 }
 
 export interface RefreshResponse {

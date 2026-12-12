@@ -5,6 +5,7 @@ import type { SakugaTabsElement, SakugaToastElement } from "@/types/sakuga";
 import LoadingScreen from "@/components/LoadingScreen";
 import OverviewPanel from "@/components/OverviewPanel";
 import PlatformPanel from "@/components/PlatformPanel";
+import ProfileHeader from "@/components/ProfileHeader";
 import { useSakugaEvent } from "@/components/useSakugaEvent";
 import { UNIFIED_TAB } from "@/lib/unified-stats";
 import { useDashboardData } from "@/lib/use-dashboard-data";
@@ -14,6 +15,7 @@ export default function Home() {
     phase,
     profile,
     profileError,
+    owner,
     platforms,
     states,
     loadErrors,
@@ -76,13 +78,7 @@ export default function Home() {
         />
       ) : (
         <>
-          <section className="hero">
-            <p className="eyebrow">OPEN SOURCE · SELF HOSTED</p>
-            <h1>Your developer profile, in one place.</h1>
-            <p className="lede">
-              One current view of your coding activity, contest performance and solved problems.
-            </p>
-          </section>
+          {owner ? <ProfileHeader owner={owner} platformCount={platforms.length} /> : null}
 
           {profileError ? (
             <section className="profile-error" role="alert">

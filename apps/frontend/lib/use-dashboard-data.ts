@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getProfile, loadPlatform, type ProfileResult } from "./api";
 import { CACHE_TTL_MS } from "./cache-config";
-import { fetchGistSnapshots, GistSyncError } from "./gist-sync";
+import { fetchGistContents, GistSyncError } from "./gist-sync";
+import { normalizeOwner } from "./owner";
 import { readPlatformCache, writePlatformCache, type CachedPlatform } from "./platform-cache";
 import { updateProfileCache } from "./profile-cache";
 import { isAdapterExpired } from "./refresh-config";
 import { runWithConcurrency, SYNC_CONCURRENCY } from "./refresh-queue";
-import type { ProfileResponse, RefreshStatus, StoredSnapshot } from "./types";
+import type { OwnerProfile, ProfileResponse, RefreshStatus, StoredSnapshot } from "./types";
 
 /**
  * Everything the dashboard shows is loaded before it opens, so tab changes never touch the
@@ -48,6 +49,12 @@ export interface DashboardData {
   phase: DashboardPhase;
   profile: ProfileResponse | null;
   profileError: ApiError | null;
+
+  /**
+   * The owner's public details. Read from the Gist's profile.json when the Gist was loaded,
+   * otherwise from the (cached) backend profile. Null when none are configured.
+   */
+  owner: OwnerProfile | null;
   platforms: string[];
   states: Record<string, PlatformState>;
 
@@ -130,7 +137,13 @@ function readCachedPlatforms(names: string[]): {
 }
 
 type GistFetchOutcome =
-  | { kind: "ok"; profile: ProfileResponse; gistUrl: string; snapshots: Record<string, StoredSnapshot> }
+  | {
+      kind: "ok";
+      profile: ProfileResponse;
+      gistUrl: string;
+      snapshots: Record<string, StoredSnapshot>;
+      owner: OwnerProfile | null;
+    }
   | { kind: "no_gist"; profile: ProfileResponse }
   | { kind: "failed"; profile: ProfileResponse };
 
@@ -150,8 +163,8 @@ async function resolveGistSnapshots(
   }
 
   try {
-    const snapshots = await fetchGistSnapshots(initialProfile.gist_url);
-    return { kind: "ok", profile: initialProfile, gistUrl: initialProfile.gist_url, snapshots };
+    const { snapshots, owner } = await fetchGistContents(initialProfile.gist_url);
+    return { kind: "ok", profile: initialProfile, gistUrl: initialProfile.gist_url, snapshots, owner };
   } catch (error) {
     if (!isCurrent()) return { kind: "failed", profile: initialProfile };
     if (!(error instanceof GistSyncError) || error.kind !== "not_found") {
@@ -171,8 +184,14 @@ async function resolveGistSnapshots(
         return { kind: "no_gist", profile: nextProfile };
       }
 
-      const retrySnapshots = await fetchGistSnapshots(nextProfile.gist_url);
-      return { kind: "ok", profile: nextProfile, gistUrl: nextProfile.gist_url, snapshots: retrySnapshots };
+      const retry = await fetchGistContents(nextProfile.gist_url);
+      return {
+        kind: "ok",
+        profile: nextProfile,
+        gistUrl: nextProfile.gist_url,
+        snapshots: retry.snapshots,
+        owner: retry.owner,
+      };
     } catch {
       return { kind: "failed", profile: nextProfile };
     }
@@ -183,6 +202,7 @@ export function useDashboardData(): DashboardData {
   const [phase, setPhase] = useState<DashboardPhase>("loading");
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [profileError, setProfileError] = useState<ApiError | null>(null);
+  const [gistOwner, setGistOwner] = useState<OwnerProfile | null>(null);
   const [states, setStates] = useState<Record<string, PlatformState>>({});
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [progress, setProgress] = useState<LoadProgress>({ done: 0, total: 0, fraction: 0 });
@@ -387,6 +407,7 @@ export function useDashboardData(): DashboardData {
       void (async () => {
         const gistResult = await resolveGistSnapshots(activeProfile, isCurrent, updateProfile);
         if (!isCurrent()) return;
+        if (gistResult.kind === "ok") setGistOwner(gistResult.owner);
         const targetNames = gistResult.profile.configured_platforms;
 
         if (gistResult.kind === "failed") {
@@ -422,6 +443,7 @@ export function useDashboardData(): DashboardData {
     const gistResult = await resolveGistSnapshots(activeProfile, isCurrent, updateProfile);
     if (!isCurrent()) return;
     activeProfile = gistResult.profile;
+    if (gistResult.kind === "ok") setGistOwner(gistResult.owner);
     const targetNames = activeProfile.configured_platforms;
     updateProfile(activeProfile);
 
@@ -513,10 +535,17 @@ export function useDashboardData(): DashboardData {
     setPhase((current) => (current === "finishing" ? "ready" : current));
   }, []);
 
+  // The Gist's profile.json is the source of truth; the backend profile is the fallback.
+  const owner = useMemo(
+    () => gistOwner ?? normalizeOwner(profile?.owner),
+    [gistOwner, profile],
+  );
+
   return {
     phase,
     profile,
     profileError,
+    owner,
     platforms: profile?.configured_platforms ?? [],
     states,
     loadErrors,

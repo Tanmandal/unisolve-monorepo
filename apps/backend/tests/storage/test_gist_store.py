@@ -12,6 +12,7 @@ import pytest
 from pydantic import SecretStr
 
 from app.config import Settings
+from app.models.owner import OwnerLinks, OwnerProfile
 from app.storage import GistNotFoundError, InvalidPlatformError, SnapshotCorruptedError
 from app.storage.snapshot_policy import should_replace
 from app.tools.github_gist import ConfigurationError, GitHubGistClient, RequestError
@@ -57,6 +58,42 @@ async def test_load_all_and_missing(store):
     await store.save("leetcode", data("leetcode"))
     await store.save("cses", data("cses"))
     assert set(await store.load_all()) == {"leetcode", "cses"}
+
+
+# ---- owner profile (profile.json) --------------------------------------------
+OWNER = OwnerProfile(name="Ada", headline="Dev", links=OwnerLinks(github="https://github.com/ada"))
+
+
+async def test_sync_owner_writes_only_profile_json_and_only_when_changed(store, fake, files):
+    await store.save("leetcode", data("leetcode"))
+    snapshot, manifest = files["leetcode.json"], files["manifest.json"]
+
+    assert await store.sync_owner(OWNER) is True
+    assert set(json.loads(fake.patches()[-1].read())["files"]) == {"profile.json"}
+    assert files["leetcode.json"] == snapshot and files["manifest.json"] == manifest
+    assert await store.load_owner() == OWNER
+
+    patches = len(fake.patches())
+    assert await store.sync_owner(OWNER) is False  # unchanged -> no write
+    assert len(fake.patches()) == patches
+
+    assert await store.sync_owner(OWNER.model_copy(update={"name": "Grace"})) is True
+    assert (await store.load_owner()).name == "Grace"
+
+
+async def test_profile_json_is_never_treated_as_a_platform(store):
+    await store.sync_owner(OWNER)
+    await store.save("leetcode", data("leetcode"))
+    assert set(await store.load_all()) == {"leetcode"}
+    with pytest.raises(InvalidPlatformError):
+        await store.load("profile")
+
+
+async def test_load_owner_is_none_when_absent_or_damaged(store, files):
+    assert await store.load_owner() is None
+    files["profile.json"] = "{ broken"
+    assert await store.load_owner() is None
+    assert await store.sync_owner(OWNER) is True  # a damaged file is rewritten
 
 
 async def test_malformed_json(store, files):

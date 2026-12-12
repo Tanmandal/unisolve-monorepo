@@ -1,11 +1,22 @@
 "use client";
 
+import { firstAcceptedView } from "@/lib/first-accepted";
 import { formatAbsoluteTime, formatNumber, formatRelativeTime } from "@/lib/format";
+import { mergeActivity } from "@/lib/unified-calendar";
+import {
+  languageShares,
+  mergeLanguages,
+  mergeTopics,
+  recentActivity,
+} from "@/lib/unified-analytics";
 import { deriveUnifiedStats } from "@/lib/unified-stats";
 import type { PlatformState } from "@/lib/use-dashboard-data";
+import { LanguagesCard, TopicsCard } from "./AnalyticsCards";
 import { ContestRoster } from "./ContestPanel";
 import { DifficultyBreakdown } from "./DifficultyBreakdown";
+import { RecentActivity } from "./RecentActivity";
 import { StatsGrid } from "./StatsGrid";
+import { SubmissionBubbleCalendar } from "./SubmissionBubbleCalendar";
 
 interface OverviewPanelProps {
   platforms: string[];
@@ -41,8 +52,23 @@ export default function OverviewPanel({ platforms, states, onRefreshAll }: Overv
 
   const solvedTotal = stats.solved ?? 0;
 
+  const loaded = Object.values(snapshots).filter(
+    (snapshot): snapshot is NonNullable<typeof snapshot> => snapshot !== null,
+  );
+  const activity = mergeActivity(loaded);
+  // Each solved problem on the day of its first accepted submission, across all platforms.
+  const firstAccepted = firstAcceptedView(loaded);
+
+  const topics = mergeTopics(loaded);
+  const topicPlatforms = loaded
+    .filter((snapshot) => Object.keys(snapshot.statistics.topic_stats).length > 0)
+    .map((snapshot) => snapshot.platform);
+  const languageRows = languageShares(mergeLanguages(loaded));
+  const recent = recentActivity(loaded, 8);
+  const hasAnalytics = stats.difficulty !== null || topics.length > 0 || languageRows.length > 0;
+
   return (
-    <article className="platform-panel" aria-busy={refreshing}>
+    <article className="platform-panel platform-panel--unified" aria-busy={refreshing}>
       <header className="dashboard-header">
         <div className="dashboard-header__identity">
           <span className="dashboard-header__platform">All platforms</span>
@@ -77,24 +103,60 @@ export default function OverviewPanel({ platforms, states, onRefreshAll }: Overv
         </section>
       ) : null}
 
-      <StatsGrid stats={stats} combined />
-      <p className="mute overview__note">
-        Counts are added across platforms, so a problem solved on two sites counts twice. Streaks
-        and Grind Days use the union of all your active days, so each day counts once.
-      </p>
+      {/* Each .u-section holds one block of the unified tab; CSS hides a section that
+          rendered nothing so it leaves no gap. Headings carry no section numbers. */}
+      <div className="u-section">
+        <h2 className="u-heading">Overview</h2>
+        <StatsGrid stats={stats} combined />
+        <p className="mute overview__note">
+          Counts are added across platforms, so a problem solved on two sites counts twice.
+          Streaks and Grind Days use the union of all your active days, so each day counts once.
+        </p>
+      </div>
 
-      <ContestRoster
-        rows={lines.map((line) => ({ platform: line.platform, contest: line.contest }))}
-        totalContests={unified.contests}
-      />
+      <div className="u-band">
+        <div className="u-section">
+          <ContestRoster
+            rows={lines.map((line) => ({ platform: line.platform, contest: line.contest }))}
+            totalContests={unified.contests}
+          />
+        </div>
 
-      <DifficultyBreakdown
-        mix={stats.difficulty}
-        note={difficultyNotes.length > 0 ? difficultyNotes.join(" ") : null}
-      />
+        <div className="u-section">
+          {activity ? (
+            <SubmissionBubbleCalendar
+              snapshot={activity}
+              title="Coding Activity"
+              firstAccepted={firstAccepted}
+            />
+          ) : null}
+        </div>
+      </div>
+
+      <div className="u-band u-band--analytics">
+        {hasAnalytics ? (
+          <div className="u-section u-group">
+            <h2 className="u-heading">Analytics</h2>
+            <div className="analytics-grid">
+              <DifficultyBreakdown
+                mix={stats.difficulty}
+                note={difficultyNotes.length > 0 ? difficultyNotes.join(" ") : null}
+              />
+              <TopicsCard
+                topics={topics}
+                source={
+                  topicPlatforms.length < loaded.length
+                    ? `Topics come from ${topicPlatforms.join(", ")} only.`
+                    : null
+                }
+              />
+              <LanguagesCard languages={languageRows} />
+            </div>
+          </div>
+        ) : null}
 
       {lines.length > 0 || missing.length > 0 ? (
-        <section className="squad" aria-labelledby="squad-title">
+        <section className="squad u-section" aria-labelledby="squad-title">
           <div className="squad__header">
             <h2 id="squad-title">Squad Lineup</h2>
             <span>each platform&apos;s share</span>
@@ -108,7 +170,8 @@ export default function OverviewPanel({ platforms, states, onRefreshAll }: Overv
               return (
                 <article key={line.platform} className="squad-card">
                   <h3 className="squad-card__name">{line.platform}</h3>
-                  <p className="squad-card__value">{formatNumber(solved)}</p>
+                  <p className="squad-card__value">{Math.round(share)}%</p>
+                  <p className="squad-card__count">{formatNumber(solved)} solved</p>
                   <p className="squad-card__meta">
                     {line.stats.hitRate !== null ? `Hit rate ${formatNumber(line.stats.hitRate)}%` : "Hit rate —"}
                     {" · "}
@@ -134,6 +197,11 @@ export default function OverviewPanel({ platforms, states, onRefreshAll }: Overv
           </div>
         </section>
       ) : null}
+      </div>
+
+      <div className="u-section">
+        <RecentActivity items={recent} />
+      </div>
     </article>
   );
 }

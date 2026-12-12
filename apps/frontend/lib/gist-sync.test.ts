@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  fetchGistContents,
   fetchGistSnapshots,
   GistSyncError,
   isStoredSnapshot,
@@ -138,6 +139,58 @@ describe("isStoredSnapshot", () => {
 });
 
 describe("fetchGistSnapshots", () => {
+  it("returns the owner from profile.json and never treats it as a platform", async () => {
+    const leetcode = snapshot("leetcode");
+    const { calls } = installFetch([
+      {
+        match: (url) => url === API_URL,
+        respond: () =>
+          gistResponse({
+            "manifest.json": { content: "{}" },
+            "leetcode.json": { content: JSON.stringify(leetcode) },
+            "profile.json": {
+              content: JSON.stringify({
+                name: " Ada ",
+                headline: "Dev",
+                avatar_url: "javascript:alert(1)",
+                links: { github: "https://github.com/ada" },
+              }),
+            },
+          }),
+      },
+    ]);
+
+    const result = await fetchGistContents(GIST_URL);
+
+    expect(calls).toHaveLength(1); // the owner arrives in the same call as the snapshots
+    expect(Object.keys(result.snapshots)).toEqual(["leetcode"]);
+    expect(result.owner?.name).toBe("Ada");
+    expect(result.owner?.avatar_url).toBeNull(); // unsafe URL dropped
+    expect(result.owner?.links.github).toBe("https://github.com/ada");
+    await expect(fetchGistSnapshots(GIST_URL)).resolves.toEqual({ leetcode });
+  });
+
+  it("returns a null owner when profile.json is absent or damaged, keeping the snapshots", async () => {
+    const leetcode = snapshot("leetcode");
+    installFetch([
+      {
+        match: (url) => url === API_URL,
+        respond: () =>
+          gistResponse({
+            "leetcode.json": { content: JSON.stringify(leetcode) },
+            "profile.json": { content: "{ broken" },
+          }),
+      },
+    ]);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(fetchGistContents(GIST_URL)).resolves.toEqual({
+      snapshots: { leetcode },
+      owner: null,
+    });
+    warn.mockRestore();
+  });
+
   it("parses a valid gist and fetches a truncated file from its raw_url", async () => {
     const leetcode = snapshot("leetcode", "2024-01-01T00:00:00.000Z");
     const github = snapshot("github", "2024-01-02T00:00:00.000Z");

@@ -2,6 +2,7 @@
 
 import type { PlatformState } from "@/lib/use-dashboard-data";
 import { deriveDashboardStats } from "@/lib/derived-stats";
+import { firstAcceptedView } from "@/lib/first-accepted";
 import { ContestPanel } from "./ContestPanel";
 import DashboardHeader from "./DashboardHeader";
 import { DifficultyBreakdown } from "./DifficultyBreakdown";
@@ -70,6 +71,7 @@ export default function PlatformPanel({ platform, state, onRefresh }: PlatformPa
   const metadata = snapshot.metadata;
   const stats = deriveDashboardStats(snapshot);
   const difficultyNote = difficultyNoteFor(snapshot.platform, stats.difficulty?.counted ?? false);
+  const firstAccepted = firstAcceptedView([snapshot]);
   const notices = [
     ...metadata.failed_sections.map((section) => `Could not load: ${section}`),
     ...metadata.warnings,
@@ -116,7 +118,7 @@ export default function PlatformPanel({ platform, state, onRefresh }: PlatformPa
       <StatsGrid stats={stats} />
       <ContestPanel contest={snapshot.statistics.contest} />
       <DifficultyBreakdown mix={stats.difficulty} note={difficultyNote} />
-      <SubmissionBubbleCalendar snapshot={snapshot} />
+      <SubmissionBubbleCalendar snapshot={snapshot} firstAccepted={firstAccepted} />
     </article>
   );
 }

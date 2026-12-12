@@ -1,10 +1,14 @@
-import type { StoredSnapshot } from "./types";
+import { normalizeOwner } from "./owner";
+import type { OwnerProfile, StoredSnapshot } from "./types";
 
 const GIST_API_BASE = "https://api.github.com/gists";
 const GIST_HOST = "gist.github.com";
 const GIST_ID_RE = /^[a-zA-Z0-9_-]+$/;
 const PLATFORM_KEY_RE = /^[a-z0-9_-]{1,32}$/;
 const GIST_TIMEOUT_MS = 15_000;
+
+/** The owner's public details, stored next to the snapshots. Not a platform. */
+const PROFILE_FILE = "profile.json";
 
 export type GistSyncErrorKind =
   | "not_found"
@@ -75,7 +79,9 @@ export function isStoredSnapshot(value: unknown): value is StoredSnapshot {
 function platformFromFilename(filename: string): string | null {
   if (!filename.endsWith(".json")) return null;
   const platform = filename.slice(0, -".json".length);
-  if (platform === "manifest" || !PLATFORM_KEY_RE.test(platform)) return null;
+  if (platform === "manifest" || platform === "profile" || !PLATFORM_KEY_RE.test(platform)) {
+    return null;
+  }
   return platform;
 }
 
@@ -165,14 +171,21 @@ async function readGistFileText(file: GitHubGistFile): Promise<string | null> {
   return file.content;
 }
 
+export interface GistContents {
+  snapshots: Record<string, StoredSnapshot>;
+
+  /** The owner's public details from `profile.json`; null when absent or unreadable. */
+  owner: OwnerProfile | null;
+}
+
 /**
- * Fetches all valid `<platform>.json` snapshots from a public GitHub Gist.
+ * Fetches all valid `<platform>.json` snapshots, plus the owner's `profile.json`, from a
+ * public GitHub Gist in a single API call.
  *
  * Ignores `manifest.json`, non-platform filenames, and individual corrupted or
- * unreadable snapshot files; throws `GistSyncError` when the Gist itself cannot
- * be fetched or parsed.
+ * unreadable files; throws `GistSyncError` when the Gist itself cannot be fetched or parsed.
  */
-export async function fetchGistSnapshots(gistUrl: string): Promise<Record<string, StoredSnapshot>> {
+export async function fetchGistContents(gistUrl: string): Promise<GistContents> {
   const gistId = parseGistId(gistUrl);
   if (!gistId) {
     throw new GistSyncError("malformed", "Invalid Gist URL.");
@@ -198,7 +211,12 @@ export async function fetchGistSnapshots(gistUrl: string): Promise<Record<string
   }
 
   const entries: Array<[string, GitHubGistFile]> = [];
+  let ownerFile: GitHubGistFile | null = null;
   for (const [filename, fileValue] of Object.entries(payload.files)) {
+    if (filename === PROFILE_FILE && isRecord(fileValue)) {
+      ownerFile = fileValue as GitHubGistFile;
+      continue;
+    }
     const platform = platformFromFilename(filename);
     if (!platform || !isRecord(fileValue)) continue;
     entries.push([platform, fileValue as GitHubGistFile]);
@@ -227,5 +245,21 @@ export async function fetchGistSnapshots(gistUrl: string): Promise<Record<string
     }),
   );
 
-  return snapshots;
+  let owner: OwnerProfile | null = null;
+  if (ownerFile) {
+    try {
+      const text = await readGistFileText(ownerFile);
+      owner = text === null ? null : normalizeOwner(JSON.parse(text));
+    } catch (error) {
+      // A missing or damaged profile.json must never hide the snapshots.
+      console.warn("[gist-sync] Skipping profile.json:", error);
+    }
+  }
+
+  return { snapshots, owner };
+}
+
+/** Snapshots only; see `fetchGistContents` for the owner's details as well. */
+export async function fetchGistSnapshots(gistUrl: string): Promise<Record<string, StoredSnapshot>> {
+  return (await fetchGistContents(gistUrl)).snapshots;
 }

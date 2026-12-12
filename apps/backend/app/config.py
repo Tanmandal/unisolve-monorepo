@@ -67,6 +67,22 @@ class Settings(BaseSettings):
     # stored (a complete snapshot is never regressed to partial). Useful for platforms
     # whose crawls cannot always finish (CodeChef rate limits mid-history).
     allow_partial_snapshots: bool = False
+    # Public details about the profile owner, shown at the top of the dashboard. They live in
+    # profile.json (committed to the repo). The PROFILE_* variables below are optional
+    # per-field overrides that win over the file. Never put secrets in any of them.
+    profile_file: Path = REPOSITORY_ROOT / "profile.json"
+    profile_name: str | None = None
+    profile_username: str | None = None
+    profile_headline: str | None = None
+    profile_bio: str | None = None
+    profile_avatar_url: str | None = None  # blank + GITHUB_USERNAME set -> the GitHub avatar
+    profile_location: str | None = None
+    profile_organization: str | None = None  # college or company
+    profile_joined_year: int | None = None
+    profile_github_url: str | None = None  # blank + GITHUB_USERNAME set -> the GitHub profile
+    profile_linkedin_url: str | None = None
+    profile_youtube_url: str | None = None
+    profile_portfolio_url: str | None = None
     # Comma-separated browser origins allowed to call the API. No wildcard.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 

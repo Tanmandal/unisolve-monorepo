@@ -1,0 +1,16 @@
+{
+  "name": "Aarav Sen",
+  "username": "aarav-codes",
+  "headline": "Full Stack Developer · Competitive Programmer",
+  "bio": "Building things, solving problems, learning every day. Currently into graph algorithms and distributed systems.",
+  "avatar_url": "https://github.com/octocat.png",
+  "location": "Bhubaneswar, India",
+  "organization": "KIIT University",
+  "joined_year": 2024,
+  "links": {
+    "github": "https://github.com/octocat",
+    "linkedin": "https://www.linkedin.com/in/aarav-codes",
+    "youtube": "https://www.youtube.com/@aarav-codes",
+    "portfolio": "https://aarav-codes.example.com"
+  }
+}

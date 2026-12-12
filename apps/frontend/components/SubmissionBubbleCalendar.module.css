@@ -33,6 +33,7 @@
 .controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 16px;
 }
 
@@ -63,6 +64,16 @@
 .chipActive {
   background: var(--sk-pri);
   color: #ffffff;
+}
+
+/* "Show" dropdown label; the dropdown itself is ThemedSelect. */
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .scroll {

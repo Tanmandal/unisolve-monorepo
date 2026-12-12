@@ -34,6 +34,7 @@ from pydantic import ValidationError
 
 from app.config import Settings, get_settings
 from app.models.common import PlatformData
+from app.models.owner import OwnerProfile
 from app.storage.exceptions import (
     GistCreationError,
     GistDiscoveryError,
@@ -62,6 +63,8 @@ from app.tools.github_gist import (
 logger = logging.getLogger(__name__)
 
 MANIFEST_FILE = "manifest.json"
+PROFILE_FILE = "profile.json"  # the owner's public details; not a platform snapshot
+_RESERVED_KEYS = frozenset({"manifest", "profile"})
 _PLATFORM_KEY = re.compile(r"^[a-z0-9_-]{1,32}$")
 _MAX_ERROR_LEN = 300
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -72,7 +75,7 @@ def _utcnow() -> datetime:
 
 
 def _file_name(platform: str) -> str:
-    if not _PLATFORM_KEY.match(platform) or platform == "manifest":
+    if not _PLATFORM_KEY.match(platform) or platform in _RESERVED_KEYS:
         raise InvalidPlatformError(f"Invalid platform key: {platform!r}")
     return f"{platform}.json"
 
@@ -311,7 +314,7 @@ class GistStore:
         if gist is None:
             return result
         for name in sorted(gist.files):
-            if name == MANIFEST_FILE or not name.endswith(".json"):
+            if name in (MANIFEST_FILE, PROFILE_FILE) or not name.endswith(".json"):
                 continue
             platform = name.removesuffix(".json")
             if not _PLATFORM_KEY.match(platform):
@@ -375,3 +378,33 @@ class GistStore:
             manifest.last_sync_attempt = now
             await self._client.update(gist_id, {MANIFEST_FILE: manifest.model_dump_json(indent=2)})
             return entry
+
+    async def load_owner(self) -> OwnerProfile | None:
+        """The owner details stored in the Gist, or None if absent or unreadable."""
+        gist = await self._existing_gist()
+        return None if gist is None else await self._parse_owner(gist)
+
+    async def sync_owner(self, owner: OwnerProfile) -> bool:
+        """Store `owner` as profile.json in the Gist if it differs from what is there.
+
+        Returns True when the file was written. Only profile.json is touched, so snapshots
+        and the manifest are never affected. The frontend reads this file straight from the
+        Gist, so the backend is not needed to show the profile header.
+        """
+        gist_id = await self._resolve_for_write()
+        async with self._write_lock:
+            gist = await self._fetch(gist_id)
+            if await self._parse_owner(gist) == owner:
+                return False
+            await self._client.update(gist_id, {PROFILE_FILE: owner.model_dump_json(indent=2)})
+            return True
+
+    async def _parse_owner(self, gist: Gist) -> OwnerProfile | None:
+        text = await self._read_text(gist, PROFILE_FILE)
+        if text is None:
+            return None
+        try:
+            return OwnerProfile.model_validate_json(text)
+        except ValidationError:
+            logger.warning("%s is invalid; it will be rewritten on the next sync.", PROFILE_FILE)
+            return None
