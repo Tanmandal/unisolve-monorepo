@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, rmSync, watch, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import stylus from "stylus";
-import { resolveToneHex, rgbToOklchHue } from "../lib/oklch-math.mjs";
+import { oklchToHex, resolveToneHex, rgbToOklchHue } from "../lib/oklch-math.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stylesDir = join(root, "styles");
@@ -28,6 +28,9 @@ function build() {
           resolveToneHex(baseHue, offNode.val, lNode.val, cNode.val),
         );
       })
+      .define("oklchHex", (lNode, cNode, hNode) =>
+        new stylus.nodes.Literal(oklchToHex(lNode.val, cNode.val, hNode.val)),
+      )
       .render((error, css) => {
         if (error) return rejectBuild(error);
         mkdirSync(dirname(cssOut), { recursive: true });

@@ -8,7 +8,7 @@ describe("custom theme generator", () => {
     expect(css).toContain(":root[data-theme=custom][data-mode=dark]");
     expect(css).toMatch(/--pastel-bg:\s*#[0-9a-f]{6};/);
     expect(css).toContain("--page: var(--pastel-bg);");
-    expect(css).not.toContain("oklch(from");
+    expect(css).not.toContain("oklch(");
     expect(css).not.toContain("lavender-haze"); // never mixes in the built-in themes
   });
 

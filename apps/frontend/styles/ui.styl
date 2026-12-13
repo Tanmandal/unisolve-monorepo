@@ -4,11 +4,11 @@
 popover-w = 304px
 popover-h = 304px
 
-// Evenly spaced oklch stops around the colour wheel, generated (not typed out).
+// Evenly spaced #rrggbb stops around the OKLCH colour wheel, resolved at build time.
 wheel(l, c, n)
   s = ''
   for i in 0..n
-    s = s + (i > 0 ? ', ' : '') + 'oklch(' + l + ' ' + c + ' ' + (i * 360 / n) + ')'
+    s = s + (i > 0 ? ', ' : '') + oklchHex(l, c, i * 360 / n)
   unquote(s)
 
 :root[data-mode=dark]
@@ -191,7 +191,6 @@ for name, base in themes
 
 // "Custom" circle: colour wheel until the user saves a colour, then that colour.
 .theme-swatch--custom .theme-swatch__dot
-  background conic-gradient(red, yellow, lime, aqua, blue, magenta, red)
   background conic-gradient(from 90deg, wheel(.72, .13, 12))
 .theme-swatch--custom[data-saved] .theme-swatch__dot
   background var(--swatch)
