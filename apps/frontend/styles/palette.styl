@@ -1,0 +1,104 @@
+// ============================================================================
+// palette.styl: the ONE place colours are generated, for light AND dark.
+//
+// It expects the caller to define a `themes` hash first (theme id -> primary hex):
+//   * build time  : styles/theme.styl defines the 7 default themes, then imports this file
+//   * run time    : the custom-theme editor prepends `themes = { 'custom': #hex }` and
+//                   compiles this same file in the browser (stylus-lang-bundle)
+// ============================================================================
+
+// token -> (hue offset in degrees, OKLCH lightness, chroma).
+// OKLCH is perceptually uniform, so every hue gets the same perceived brightness.
+light = {
+  'bg':           (0    .985 .012),
+  'surface':      (0    .955 .022),
+  'card':         (0    .995 .006),
+  'primary':      (0    .90  .065),
+  'on-primary':   (0    .30  .09),
+  'secondary':    (25   .92  .035),
+  'on-secondary': (25   .32  .05),
+  'tertiary':     (-45  .92  .06),
+  'on-tertiary':  (-45  .32  .07),
+  'border':       (0    .86  .025),
+  'text':         (0    .26  .055),
+  'ink':          (0    .26  .055),
+  'mute':         (0    .50  .045),
+  'pri':          (0    .76  .11),
+  'pri-text':     (0    .50  .13),
+  'acc':          (75   .78  .12),
+  'on-acc':       (0    .26  .055),
+  'soft':         (0    .86  .07),
+  'track':        (0    .86  .015),
+  'band':         (0    .26  .055)
+}
+
+dark = {
+  'bg':           (0    .20  .016),
+  'surface':      (0    .245 .022),
+  'card':         (0    .275 .024),
+  'primary':      (0    .40  .075),
+  'on-primary':   (0    .92  .04),
+  'secondary':    (25   .35  .04),
+  'on-secondary': (25   .92  .03),
+  'tertiary':     (-45  .35  .055),
+  'on-tertiary':  (-45  .92  .035),
+  'border':       (0    .40  .03),
+  'text':         (0    .94  .015),
+  'ink':          (0    .78  .05),
+  'mute':         (0    .74  .035),
+  'pri':          (0    .70  .12),
+  'pri-text':     (0    .82  .10),
+  'acc':          (75   .76  .12),
+  'on-acc':       (0    .22  .04),
+  'soft':         (0    .14  .03),
+  'track':        (0    .34  .025),
+  'band':         (0    .15  .04)
+}
+
+modes = {
+  'light': light,
+  'dark':  dark
+}
+
+// The app's existing design tokens -> pastel tokens (globals.css only reads the left side).
+bindings = {
+  'page':     'bg',
+  'text':     'text',
+  'mute':     'mute',
+  'line':     'border',
+  'chip':     'surface',
+  'sk-ink':   'ink',
+  'sk-card':  'card',
+  'sk-pri':   'pri',
+  'pri-text': 'pri-text',
+  'sk-acc':   'acc',
+  'on-acc':   'on-acc',
+  'band':     'band',
+  'sk-dim':   'mute',
+  'sk-soft':  'soft',
+  'sk-track': 'track'
+}
+
+// Same OKLCH hue as the theme's primary hex (rotated by `off`), with the recipe's L and C.
+// Relative-colour syntax: the browser reads the hue of --accent and applies it.
+tone(off, l, c)
+  hue = off == 0 ? 'h' : 'calc(h + ' + off + ')'
+  unquote('oklch(from var(--accent) ' + l + ' ' + c + ' ' + hue + ')')
+
+// --accent (the raw primary hex) is always defined; it feeds swatches and the switcher dot.
+for name, base in themes
+  :root[data-theme={name}]
+    --accent: base
+
+// Derived palettes need relative colour (Chrome 119+, Safari 16.4+, Firefox 128+).
+// Elsewhere the block is skipped and the app keeps its default look from globals.css.
+// Light is the base rule; dark adds [data-mode=dark] so it wins on specificity.
+@supports (color: oklch(from red l c h))
+  for mode, toks in modes
+    suffix = mode == 'dark' ? unquote('[data-mode=dark]') : unquote('')
+    for name, base in themes
+      :root[data-theme={name}]{suffix}
+        for token, spec in toks
+          {'--pastel-' + token}: tone(spec[0], spec[1], spec[2])
+        for key, token in bindings
+          {'--' + key}: unquote('var(--pastel-' + token + ')')

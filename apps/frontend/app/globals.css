@@ -16,6 +16,8 @@
   --sk-pri: #8f8df7;
   --sk-acc: #ff5fa8;
   --sk-dim: #8580b0;
+  /* Readable shade of --sk-pri for text on white (the pastel fill itself is too light). */
+  --pri-text: var(--sk-pri);
 
   /* Sakuga surface recipe (same values the components define; set here so the first
      paint matches before the component scripts have loaded). */
@@ -53,7 +55,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2.5px solid #ff5fa8;
+  outline: 2.5px solid var(--sk-acc);
   outline-offset: 3px;
 }
 
@@ -158,13 +160,24 @@ h2 {
 :root {
   --easy: #2bb8a3;
   --medium: #f2a93b;
-  --hard: var(--sk-acc);
+  /* "Hard" is a status colour, not a theme colour: it stays pink on every theme. */
+  --hard: #ff5fa8;
   --unknown: var(--sk-track);
   --ok: #2b9a6f;
   --warn-bg: #fff7e8;
   --err-bg: #fff1f6;
+  --ok-bg: #c9f3e8;
   --radius: var(--sk-r);
   --radius-sm: var(--sk-r);
+}
+
+/* Dark mode: the status tints above are pale pastels meant for white paper. On the dark
+   card they glare and the (light) text on them becomes unreadable, so here they are mixed
+   into the card colour instead, which keeps them tinted but quiet. */
+:root[data-mode="dark"] {
+  --warn-bg: color-mix(in srgb, var(--medium) 16%, var(--sk-card, #2a2a35));
+  --err-bg: color-mix(in srgb, var(--hard) 18%, var(--sk-card, #2a2a35));
+  --ok-bg: color-mix(in srgb, var(--easy) 22%, var(--sk-card, #2a2a35));
 }
 
 /* --- Buttons --------------------------------------------------------------
@@ -206,10 +219,10 @@ h2 {
   padding: 40px calc(50vw - 50%) 44px;
   overflow: hidden;
   border-radius: 0 0 32px 32px;
-  background-color: #17143d;
+  background-color: var(--band, var(--sk-ink));
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(143, 141, 247, 0.42), transparent 46%),
-    radial-gradient(circle at 92% 110%, rgba(255, 95, 168, 0.3), transparent 44%),
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--sk-pri) 42%, transparent), transparent 46%),
+    radial-gradient(circle at 92% 110%, color-mix(in srgb, var(--sk-acc) 30%, transparent), transparent 44%),
     radial-gradient(rgba(255, 255, 255, 0.2) 1.3px, transparent 1.6px);
   background-size: auto, auto, 22px 22px;
   box-shadow: 0 6px 0 var(--sk-soft);
@@ -395,6 +408,19 @@ h2 {
   box-shadow: 1px 1px 0 var(--sk-acc);
 }
 
+/* Dark mode: the band uses the deep --band tone (set above), and the white chips, tiles and
+   round links sitting on it keep their original light-mode ink/mute/chip colours so their
+   text stays readable on white. */
+:root[data-mode="dark"] .profile-header {
+  --sk-ink: #1d1a4a;
+  --mute: #6f6a9c;
+  --chip: #f4f3fc;
+}
+
+:root[data-mode="dark"] .profile-header__username {
+  color: var(--pri-text);
+}
+
 /* --- Loading screen ------------------------------------------------------ */
 
 .loading-screen {
@@ -564,7 +590,7 @@ h2 {
 }
 
 a.dashboard-header__username:hover {
-  color: var(--sk-pri);
+  color: var(--pri-text);
 }
 
 .dashboard-header__external-icon {
@@ -685,6 +711,7 @@ a.dashboard-header__username:hover {
   border-radius: var(--sk-r);
   background: var(--warn-bg);
   box-shadow: 4px 5px 0 var(--medium);
+  color: var(--text);
   font-size: 13px;
 }
 
@@ -774,7 +801,7 @@ a.dashboard-header__username:hover {
 }
 
 .stat-card--positive .stat-card__value {
-  color: var(--sk-pri);
+  color: var(--pri-text);
 }
 
 .stat-card--muted .stat-card__value {
@@ -975,10 +1002,11 @@ a.dashboard-header__username:hover {
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text);
 }
 
 .recent-row__status--ok {
-  background: #c9f3e8;
+  background: var(--ok-bg);
 }
 
 .recent-row__status--fail {
@@ -1098,8 +1126,12 @@ a.dashboard-header__username:hover {
   border: var(--sk-bw) solid var(--sk-ink);
   border-radius: var(--sk-r);
   background:
-    repeating-linear-gradient(115deg, transparent 0 14px, rgba(255, 95, 168, 0.09) 14px 16px),
-    linear-gradient(135deg, var(--err-bg), var(--chip));
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 14px,
+      color-mix(in srgb, var(--sk-acc) 14%, transparent) 14px 16px
+    ),
+    linear-gradient(135deg, color-mix(in srgb, var(--sk-acc) 14%, var(--sk-card)), var(--chip));
   box-shadow: 4px 5px 0 var(--sk-acc);
 }
 
@@ -1126,7 +1158,7 @@ a.dashboard-header__username:hover {
 }
 
 .arena-tile__label {
-  color: #c2386f;
+  color: color-mix(in srgb, var(--sk-acc) 40%, var(--sk-ink));
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1246,7 +1278,7 @@ a.dashboard-header__username:hover {
 }
 
 .squad-card__value {
-  color: var(--sk-pri);
+  color: var(--pri-text);
   font-family: var(--sk-heading);
   font-size: 28px;
   font-style: italic;

@@ -1,0 +1,310 @@
+// Theme controls: dark/light switch, "Pick a vibe" popover, custom-colour editor.
+// Needs `themes` (from theme.styl) for the swatch fills.
+
+popover-w = 304px
+popover-h = 304px
+
+// Evenly spaced oklch stops around the colour wheel, generated (not typed out).
+wheel(l, c, n)
+  s = ''
+  for i in 0..n
+    s = s + (i > 0 ? ', ' : '') + 'oklch(' + l + ' ' + c + ' ' + (i * 360 / n) + ')'
+  unquote(s)
+
+:root[data-mode=dark]
+  // `dark` is a hash in palette.styl; unquote keeps the CSS keyword instead of serialising the hash.
+  color-scheme unquote('dark')
+
+// ---- Fixed, top-right, always visible while scrolling -----------------------
+.theme-controls
+  position fixed
+  top 14px
+  right 14px
+  z-index 1000
+  display flex
+  align-items center
+  gap 10px
+
+.theme-switcher
+  position relative
+
+// ---- Dark / light switch (pill, like a phone toggle) ------------------------
+.mode-toggle
+  position relative
+  flex none
+  width 64px
+  height 34px
+  padding 0
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius 999px
+  background var(--sk-track)
+  box-shadow var(--sk-sh-sm)
+  cursor pointer
+  transition background .25s ease
+  &[aria-checked='true']
+    background var(--band, var(--sk-ink))
+
+.mode-toggle__thumb
+  position absolute
+  top 3px
+  left 3px
+  width 22px
+  height 22px
+  border-radius 50%
+  background #fff
+  box-shadow 0 1px 3px rgba(0, 0, 0, .3)
+  transition transform .25s var(--sk-pop)
+  .mode-toggle[aria-checked='true'] &
+    transform translateX(30px)
+
+.mode-toggle__icon
+  position absolute
+  top 50%
+  width 16px
+  height 16px
+  margin-top -8px
+  color #fff
+  transition opacity .2s ease
+  &--sun
+    right 8px
+    color var(--sk-ink)
+    .mode-toggle[aria-checked='true'] &
+      opacity 0
+  &--moon
+    left 8px
+    opacity 0
+    .mode-toggle[aria-checked='true'] &
+      opacity 1
+
+// ---- "Themes" button --------------------------------------------------------
+.theme-switcher__button
+  display inline-flex
+  align-items center
+  gap 8px
+  height 34px
+  padding 0 14px
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius var(--sk-r)
+  background var(--pastel-primary)
+  color var(--pastel-on-primary)
+  box-shadow var(--sk-sh-sm)
+  font-family var(--sk-heading)
+  font-style italic
+  font-weight 800
+  font-size 14px
+  line-height 1.1
+  cursor pointer
+  transition transform .18s var(--sk-pop), box-shadow .18s var(--sk-pop)
+  &:hover
+    transform translate(-1px, -2px)
+    box-shadow 5px 7px 0 var(--sk-soft)
+  &:active
+    transform translate(2px, 3px)
+    box-shadow 1px 1px 0 var(--sk-soft)
+
+.theme-switcher__dot
+  width 14px
+  height 14px
+  border 2.4px solid var(--sk-ink)
+  border-radius 50%
+  background var(--accent)
+
+// ---- Popover: identical size in both views ----------------------------------
+.theme-switcher__popover
+  position absolute
+  top calc(100% + 12px)
+  right 0
+  box-sizing border-box
+  display flex
+  flex-direction column
+  width popover-w
+  height popover-h
+  padding 16px
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius var(--sk-r)
+  background var(--sk-card)
+  color var(--text)
+  box-shadow var(--sk-sh)
+  transform-origin top right
+  animation theme-pop .18s var(--sk-pop)
+
+.theme-switcher__title
+  margin 0 0 2px
+  font-size 15px
+
+.theme-switcher__current
+  margin 0 0 16px
+  color var(--mute)
+  font-size 12px
+
+// The grid fills the space under the heading and centres the swatches in it, so the
+// circles sit a little lower and the popover no longer looks empty underneath them.
+.theme-switcher__grid
+  flex 1
+  display grid
+  grid-template-columns repeat(4, minmax(0, 1fr))
+  align-content center
+  gap 16px 8px
+
+.theme-swatch
+  display flex
+  flex-direction column
+  align-items center
+  gap 6px
+  padding 0
+  border 0
+  background none
+  color var(--text)
+  font-size 10.5px
+  font-weight 700
+  line-height 1.2
+  text-align center
+  cursor pointer
+
+.theme-swatch__dot
+  position relative
+  width 40px
+  height 40px
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius 50%
+  box-shadow 2px 3px 0 var(--sk-soft)
+  transition transform .18s var(--sk-pop)
+  .theme-swatch:hover &
+    transform scale(1.12)
+
+.theme-swatch[aria-pressed='true'] .theme-swatch__dot
+  box-shadow 0 0 0 3px var(--sk-card), 0 0 0 6px var(--sk-ink)
+  &::after
+    content '\2713'
+    position absolute
+    inset 0
+    display grid
+    place-items center
+    color var(--on-acc)
+    font-size 18px
+    font-weight 800
+
+// Fills for the default themes come from the same registry (hexes never repeated).
+for name, base in themes
+  .theme-swatch[data-theme={name}] .theme-swatch__dot
+    background base
+
+// "Custom" circle: colour wheel until the user saves a colour, then that colour.
+.theme-swatch--custom .theme-swatch__dot
+  background conic-gradient(red, yellow, lime, aqua, blue, magenta, red)
+  background conic-gradient(from 90deg, wheel(.72, .13, 12))
+.theme-swatch--custom[data-saved] .theme-swatch__dot
+  background var(--swatch)
+
+// ---- Custom colour editor ---------------------------------------------------
+.theme-editor
+  display flex
+  flex-direction column
+  flex 1
+  min-height 0
+
+.theme-preview
+  display flex
+  align-items center
+  justify-content center
+  height 84px
+  margin 0 0 16px
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius 18px
+  background var(--swatch)
+  box-shadow 3px 4px 0 var(--sk-soft)
+  color var(--on-acc)
+  font-family ui-monospace, SFMono-Regular, Menlo, monospace
+  font-size 15px
+  font-weight 800
+  letter-spacing .04em
+  text-transform uppercase
+
+.theme-slider
+  -webkit-appearance none
+  appearance none
+  width 100%
+  height 20px
+  margin 0
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius 999px
+  background linear-gradient(to right, wheel(.72, .13, 12))
+  cursor pointer
+  &::-webkit-slider-thumb
+    -webkit-appearance none
+    appearance none
+    width 26px
+    height 26px
+    border var(--sk-bw) solid var(--sk-ink)
+    border-radius 50%
+    background var(--sk-card)
+    box-shadow 2px 3px 0 var(--sk-soft)
+  &::-moz-range-thumb
+    width 22px
+    height 22px
+    border var(--sk-bw) solid var(--sk-ink)
+    border-radius 50%
+    background var(--sk-card)
+    box-shadow 2px 3px 0 var(--sk-soft)
+
+.theme-editor__hint
+  margin 12px 0 0
+  color var(--mute)
+  font-size 12px
+  line-height 1.4
+
+.theme-editor__error
+  margin 12px 0 0
+  color var(--text)
+  font-size 12px
+  font-weight 700
+
+.theme-editor__footer
+  display flex
+  justify-content space-between
+  gap 10px
+  margin-top auto
+  padding-top 10px
+
+.theme-btn
+  flex 1
+  height 38px
+  border var(--sk-bw) solid var(--sk-ink)
+  border-radius var(--sk-r)
+  font-family var(--sk-heading)
+  font-style italic
+  font-weight 800
+  font-size 14px
+  cursor pointer
+  box-shadow var(--sk-sh-sm)
+  transition transform .18s var(--sk-pop)
+  &:hover:not(:disabled)
+    transform translate(-1px, -2px)
+  &:disabled
+    opacity .6
+    cursor progress
+  &--cancel
+    background var(--sk-card)
+    color var(--text)
+  &--confirm
+    background var(--pastel-primary)
+    color var(--pastel-on-primary)
+
+@keyframes theme-pop
+  from
+    opacity 0
+    transform scale(.92) translateY(-6px)
+  to
+    opacity 1
+    transform none
+
+@media (prefers-reduced-motion: reduce)
+  .theme-switcher__popover
+    animation none
+  .theme-switcher__button
+  .theme-swatch__dot
+  .theme-btn
+  .mode-toggle
+  .mode-toggle__thumb
+  .mode-toggle__icon
+    transition none
