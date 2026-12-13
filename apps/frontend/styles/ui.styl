@@ -15,9 +15,9 @@ wheel(l, c, n)
   // `dark` is a hash in palette.styl; unquote keeps the CSS keyword instead of serialising the hash.
   color-scheme unquote('dark')
 
-// ---- Fixed, top-right, always visible while scrolling -----------------------
+// ---- Anchored at the top-right of the page (scrolls with the header) ----------
 .theme-controls
-  position fixed
+  position absolute
   top 14px
   right 14px
   z-index 1000

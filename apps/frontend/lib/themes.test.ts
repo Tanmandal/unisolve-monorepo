@@ -33,11 +33,18 @@ describe("themes", () => {
     expect(THEMES.map((theme) => theme.id)).toEqual(stylusThemeIds());
   });
 
-  it("generates light and dark rules from a single palette file", () => {
+  it("generates light and dark rules from a single palette spec", () => {
     const palette = read("../styles/palette.styl");
+    const spec = JSON.parse(read("../styles/palette.json")) as {
+      light: Record<string, number[]>;
+      dark: Record<string, number[]>;
+      bindings: Record<string, string>;
+    };
     expect(palette).toContain("'light': light");
     expect(palette).toContain("'dark':  dark");
     expect(palette).toContain("[data-mode=dark]");
+    expect(Object.keys(spec.light)).toEqual(Object.keys(spec.dark));
+    expect(Object.keys(spec.bindings).length).toBeGreaterThan(0);
     expect(read("../styles/theme.styl")).toContain("@import 'palette'");
   });
 

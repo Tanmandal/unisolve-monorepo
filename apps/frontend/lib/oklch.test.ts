@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_CHROMA, BASE_LIGHTNESS, hueToHex, oklchToHex } from "./oklch";
+import { BASE_CHROMA, BASE_LIGHTNESS, hexToOklchHue, hueToHex, oklchToHex, resolveToneHex } from "./oklch";
 
 describe("oklch", () => {
   it("returns valid hex for every slider position", () => {
@@ -16,6 +16,18 @@ describe("oklch", () => {
   it("matches known conversions", () => {
     expect(oklchToHex(1, 0, 0)).toBe("#ffffff");
     expect(oklchToHex(0, 0, 0)).toBe("#000000");
+  });
+
+  it("extracts OKLCH hue from sRGB hex and resolves rotated tones", () => {
+    for (const targetHue of [20, 95, 170, 260, 325]) {
+      const hex = hueToHex(targetHue);
+      const extracted = hexToOklchHue(hex);
+      const diff = Math.abs(((extracted - targetHue + 540) % 360) - 180);
+      expect(diff).toBeLessThan(2);
+    }
+    expect(hexToOklchHue("#ffffff")).toBe(0);
+    expect(() => hexToOklchHue("not-a-hex")).toThrow();
+    expect(resolveToneHex(hexToOklchHue("#8f8df7"), -45, 0.92, 0.06)).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it("keeps the pastel band: constant lightness means similar luminance at every hue", () => {

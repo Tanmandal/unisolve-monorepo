@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 // The frontend's Gist-sync data layer is tested here.
@@ -11,6 +12,11 @@ import { defineConfig } from "vitest/config";
 // is used regardless of the developer's shell environment; tests that need another
 // value stub the env var explicitly.
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL(".", import.meta.url)),
+    },
+  },
   // Next.js requires tsconfig `jsx: "preserve"`, so override Oxc here to transform TSX in Vitest.
   oxc: {
     jsx: {

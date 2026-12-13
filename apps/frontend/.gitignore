@@ -3,4 +3,3 @@ node_modules/
 out/
 # Compiled from styles/theme.styl (npm run styles)
 styles/generated/
-public/theme/
