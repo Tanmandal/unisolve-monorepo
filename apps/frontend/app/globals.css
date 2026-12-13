@@ -24,11 +24,45 @@
   --sk-bw: 3.2px;
   --sk-r: 15px;
   --sk-soft: #b8b3ff;
+  --sh-acc: var(--sk-acc);
+  --sh-pri: var(--sk-pri);
   --sk-track: #c9cbe0;
   --sk-sh: 6px 7px 0 var(--sk-soft);
   --sk-sh-sm: 4px 5px 0 var(--sk-soft);
   --sk-heading: "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif;
   --sk-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+
+  --scrollbar-thumb: var(--pri-text);
+  --scrollbar-track: var(--chip);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: #000000;
+    --scrollbar-track: #ffffff;
+  }
+
+  :root[data-mode="dark"] {
+    --scrollbar-thumb: #ffffff;
+    --scrollbar-track: #000000;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--scrollbar-thumb);
+  }
+
+  html::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 * {
@@ -42,6 +76,7 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   color: var(--text);
   background: var(--page);
@@ -239,7 +274,7 @@ h2 {
   border: var(--sk-bw) solid #ffffff;
   border-radius: 50%;
   background: var(--chip);
-  box-shadow: 4px 5px 0 var(--sk-acc);
+  box-shadow: 4px 5px 0 var(--sh-acc);
   color: var(--sk-ink);
   font: italic 800 30px/1 var(--sk-heading);
 }
@@ -302,7 +337,7 @@ h2 {
   border: 2px solid #ffffff;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow: 2px 3px 0 var(--sk-pri);
+  box-shadow: 2px 3px 0 var(--sh-pri);
   color: var(--sk-ink);
   font-size: 13px;
   font-weight: 700;
@@ -315,7 +350,7 @@ h2 {
 
 .profile-header__chip--link:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 3px 4px 0 var(--sk-acc);
+  box-shadow: 3px 4px 0 var(--sh-acc);
 }
 
 .profile-header__icon {
@@ -407,7 +442,7 @@ h2 {
   border: 2px solid #ffffff;
   border-radius: var(--sk-r);
   background: #ffffff;
-  box-shadow: 3px 4px 0 var(--sk-pri);
+  box-shadow: 3px 4px 0 var(--sh-pri);
 }
 
 .profile-header__tile-icon {
@@ -448,7 +483,7 @@ h2 {
   border: var(--sk-bw) solid #ffffff;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 3px 4px 0 var(--sk-pri);
+  box-shadow: 3px 4px 0 var(--sh-pri);
   color: var(--sk-ink);
   font: italic 800 15px/1 var(--sk-heading);
   text-decoration: none;
@@ -463,12 +498,12 @@ h2 {
 
 .profile-header__link:hover {
   transform: translate(-1px, -2px);
-  box-shadow: 5px 7px 0 var(--sk-acc);
+  box-shadow: 5px 7px 0 var(--sh-acc);
 }
 
 .profile-header__link:active {
   transform: translate(2px, 3px);
-  box-shadow: 1px 1px 0 var(--sk-acc);
+  box-shadow: 1px 1px 0 var(--sh-acc);
 }
 
 /* Dark mode: the band uses the deep --band tone (set above), and the white chips, tiles and
@@ -532,7 +567,7 @@ h2 {
 .profile-error {
   border-style: solid;
   background: var(--err-bg);
-  box-shadow: 4px 5px 0 var(--sk-acc);
+  box-shadow: 4px 5px 0 var(--sh-acc);
 }
 
 .profile-error h2,
@@ -604,7 +639,7 @@ h2 {
   border: var(--sk-bw) solid var(--sk-ink);
   border-radius: var(--sk-r);
   background: var(--err-bg);
-  box-shadow: 4px 5px 0 var(--sk-acc);
+  box-shadow: 4px 5px 0 var(--sh-acc);
   font-size: 13px;
 }
 
@@ -1195,7 +1230,7 @@ a.dashboard-header__username:hover {
       color-mix(in srgb, var(--sk-acc) 14%, transparent) 14px 16px
     ),
     linear-gradient(135deg, color-mix(in srgb, var(--sk-acc) 14%, var(--sk-card)), var(--chip));
-  box-shadow: 4px 5px 0 var(--sk-acc);
+  box-shadow: 4px 5px 0 var(--sh-acc);
 }
 
 .arena__grid {
@@ -1213,7 +1248,7 @@ a.dashboard-header__username:hover {
   border: var(--sk-bw) solid var(--sk-ink);
   border-radius: var(--sk-r);
   background: var(--sk-card);
-  box-shadow: 3px 4px 0 var(--sk-acc);
+  box-shadow: 3px 4px 0 var(--sh-acc);
 }
 
 .arena-tile p {
@@ -1256,7 +1291,7 @@ a.dashboard-header__username:hover {
   border: var(--sk-bw) solid var(--sk-ink);
   border-radius: var(--sk-r);
   background: var(--sk-card);
-  box-shadow: 3px 4px 0 var(--sk-acc);
+  box-shadow: 3px 4px 0 var(--sh-acc);
 }
 
 .arena-row__name {
@@ -1413,7 +1448,7 @@ a.dashboard-header__username:hover {
 .error-state {
   border-style: solid;
   background: var(--err-bg);
-  box-shadow: 4px 5px 0 var(--sk-acc);
+  box-shadow: 4px 5px 0 var(--sh-acc);
 }
 
 .empty-state__icon,

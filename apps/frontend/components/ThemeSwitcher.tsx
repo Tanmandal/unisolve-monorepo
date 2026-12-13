@@ -5,7 +5,6 @@ import ModeToggle from "@/components/ModeToggle";
 import {
   applyCustomCss,
   compileCustomTheme,
-  loadStylusCompiler,
   readCustomTheme,
   saveCustomTheme,
   type CustomThemeMeta,
@@ -22,7 +21,6 @@ import {
 } from "@/lib/themes";
 
 type View = "themes" | "custom";
-type CompilerState = "idle" | "loading" | "ready" | "compiling" | "error";
 
 const DEFAULT_HUE = 300;
 
@@ -55,7 +53,6 @@ export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [saved, setSaved] = useState<CustomThemeMeta | null>(null);
   const [hue, setHue] = useState(DEFAULT_HUE);
-  const [compiler, setCompiler] = useState<CompilerState>("idle");
   const [error, setError] = useState<string | null>(null);
 
   // Pick up what the pre-paint script applied, and the saved custom colour (if any).
@@ -116,16 +113,6 @@ export default function ThemeSwitcher() {
     previousThemeRef.current = theme;
     setError(null);
 
-    // The moment the custom circle is clicked: start downloading (or load from cache) the compiler.
-    setCompiler("loading");
-    loadStylusCompiler().then(
-      () => setCompiler("ready"),
-      (reason: unknown) => {
-        setCompiler("error");
-        setError(reason instanceof Error ? reason.message : "Could not load the Stylus compiler.");
-      },
-    );
-
     // A previously confirmed custom theme is loaded onto the site and shown on the slider.
     const stored = readCustomTheme();
     if (stored) {
@@ -139,12 +126,11 @@ export default function ThemeSwitcher() {
     setView("custom");
   };
 
-  const confirmCustom = async () => {
+  const confirmCustom = () => {
     const hex = hueToHex(hue);
     setError(null);
-    setCompiler("compiling");
     try {
-      const css = await compileCustomTheme(hex);
+      const css = compileCustomTheme(hex, hue);
       const meta = { hex, hue };
       saveCustomTheme(css, meta); // overwrites the previous custom theme
       applyCustomCss(css);
@@ -152,10 +138,8 @@ export default function ThemeSwitcher() {
       persistTheme(CUSTOM_THEME_ID);
       setTheme(CUSTOM_THEME_ID);
       setSaved(meta);
-      setCompiler("ready");
       setView("themes");
     } catch (reason) {
-      setCompiler("error");
       setError(reason instanceof Error ? reason.message : "Could not build your theme.");
     }
   };
@@ -166,12 +150,7 @@ export default function ThemeSwitcher() {
       : (THEMES.find((entry) => entry.id === theme)?.name ?? THEMES[0].name);
 
   const draftHex = hueToHex(hue);
-  const busy = compiler === "loading" || compiler === "compiling";
-  const confirmLabel = compiler === "loading" ? "Loading…" : compiler === "compiling" ? "Compiling…" : "Confirm";
-  const hint =
-    compiler === "loading"
-      ? "Downloading the Stylus compiler (first time only)…"
-      : "Nothing changes until you press Confirm.";
+  const hint = "Nothing changes until you press Confirm.";
 
   return (
     // rootRef spans both controls, so using the dark/light switch never counts as an outside click.
@@ -266,10 +245,9 @@ export default function ThemeSwitcher() {
                   <button
                     type="button"
                     className="theme-btn theme-btn--confirm"
-                    disabled={busy}
                     onClick={confirmCustom}
                   >
-                    {confirmLabel}
+                    Confirm
                   </button>
                 </div>
               </div>
