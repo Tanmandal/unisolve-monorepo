@@ -1,0 +1,18 @@
+// ============================================================================
+// Build-time entry (compiled by scripts/styles.mjs -> styles/generated/theme.css).
+// Registry: theme id -> primary hex. The first theme is the default.
+// The "custom" theme is NOT here: it is compiled in the browser on Confirm, from the
+// same palette.styl, into its own stylesheet (see lib/customTheme.ts).
+// ============================================================================
+themes = {
+  'lavender-haze': #8f8df7,
+  'bubblegum-pop': #ec6fa5,
+  'peach-fizz':    #f08a6c,
+  'lemon-drop':    #d9b92e,
+  'matcha-latte':  #6fa86b,
+  'sea-glass':     #3fb5a8,
+  'cotton-sky':    #4fb0e8
+}
+
+@import 'palette'
+@import 'ui'

@@ -1,3 +1,6 @@
 node_modules/
 .next/
 out/
+# Compiled from styles/theme.styl (npm run styles)
+styles/generated/
+public/theme/
