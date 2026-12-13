@@ -82,6 +82,7 @@ const SOCIAL_LINKS: Array<{ key: keyof OwnerLinks; label: string; icon: ReactNod
 export default function ProfileHeader({ owner, platformCount = 0 }: ProfileHeaderProps) {
   // A broken avatar URL falls back to initials instead of a broken-image icon.
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [failedBanner, setFailedBanner] = useState<string | null>(null);
 
   const joined = joinedSummary(owner.joined_year, new Date().getFullYear());
   const socials = SOCIAL_LINKS.flatMap(({ key, label, icon }) => {
@@ -91,9 +92,26 @@ export default function ProfileHeader({ owner, platformCount = 0 }: ProfileHeade
   const hasChips = owner.location || owner.organization || owner.links.portfolio;
   const hasTiles = platformCount > 0 || joined !== null;
   const showAvatar = owner.avatar_url !== null && !avatarFailed;
+  // Same idea for the banner: a dead link quietly falls back to the default dark header.
+  const showBanner = owner.banner_url !== null && owner.banner_url !== failedBanner;
 
   return (
-    <header className="profile-header">
+    <header className={`profile-header${showBanner ? " profile-header--banner" : ""}`}>
+      {showBanner ? (
+        // Decorative, so no alt text. Plain <img> for the same reason as the avatar. The dark
+        // scrim that keeps the text readable is drawn over it in CSS, whatever the image is.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          className="profile-header__banner"
+          src={owner.banner_url ?? undefined}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          decoding="async"
+          onError={() => setFailedBanner(owner.banner_url)}
+        />
+      ) : null}
+
       <div className="profile-header__avatar" aria-hidden={showAvatar ? undefined : true}>
         {showAvatar ? (
           // Plain <img>: the app is a static export, and the URL is any public https image.

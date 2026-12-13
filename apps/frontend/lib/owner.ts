@@ -40,6 +40,7 @@ export function normalizeOwner(value: unknown): OwnerProfile | null {
     headline: text(value.headline),
     bio: text(value.bio),
     avatar_url: httpUrl(value.avatar_url),
+    banner_url: httpUrl(value.banner_url),
     location: text(value.location),
     organization: text(value.organization),
     joined_year: year,

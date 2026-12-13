@@ -76,6 +76,7 @@ class Settings(BaseSettings):
     profile_headline: str | None = None
     profile_bio: str | None = None
     profile_avatar_url: str | None = None  # blank + GITHUB_USERNAME set -> the GitHub avatar
+    profile_banner_url: str | None = None  # blank -> the default dark header, no image
     profile_location: str | None = None
     profile_organization: str | None = None  # college or company
     profile_joined_year: int | None = None

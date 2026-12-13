@@ -158,6 +158,35 @@ async def test_profile_owner_drops_unsafe_links(api, tmp_path):
     assert links["youtube"] is None
 
 
+async def test_profile_owner_banner_is_null_by_default(api, tmp_path):
+    path = write_profile(tmp_path, {"name": "Ada"})
+    async with api(settings=Settings(_env_file=None, profile_file=path)) as client:
+        response = await client.get("/api/profile")
+    assert response.json()["owner"]["banner_url"] is None
+
+
+async def test_profile_owner_banner_comes_from_profile_json_or_env(api, tmp_path):
+    path = write_profile(tmp_path, {"name": "Ada", "banner_url": "https://example.com/a.jpg"})
+    async with api(settings=Settings(_env_file=None, profile_file=path)) as client:
+        response = await client.get("/api/profile")
+    assert response.json()["owner"]["banner_url"] == "https://example.com/a.jpg"
+
+    settings = Settings(
+        _env_file=None, profile_file=path, profile_banner_url="https://example.com/b.png"
+    )
+    async with api(settings=settings) as client:
+        response = await client.get("/api/profile")
+    assert response.json()["owner"]["banner_url"] == "https://example.com/b.png"
+
+
+async def test_profile_owner_drops_unsafe_banner(api, tmp_path):
+    path = write_profile(tmp_path, {"name": "Ada", "banner_url": "javascript:alert(1)"})
+    async with api(settings=Settings(_env_file=None, profile_file=path)) as client:
+        response = await client.get("/api/profile")
+    assert response.status_code == 200
+    assert response.json()["owner"]["banner_url"] is None
+
+
 async def test_profile_survives_a_broken_profile_json(api, tmp_path):
     path = write_profile(tmp_path, "{ not json")
     async with api(settings=Settings(_env_file=None, profile_file=path)) as client:

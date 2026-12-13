@@ -168,6 +168,8 @@ export interface OwnerProfile {
   headline: string | null;
   bio: string | null;
   avatar_url: string | null;
+  /** Optional wide image behind the profile header. Null means the default dark header. */
+  banner_url: string | null;
   location: string | null;
   organization: string | null;
   joined_year: number | null;

@@ -15,6 +15,7 @@ describe("normalizeOwner", () => {
       headline: "Full Stack Developer",
       bio: null,
       avatar_url: null,
+      banner_url: null,
       location: null,
       organization: null,
       joined_year: 2024,
@@ -22,14 +23,21 @@ describe("normalizeOwner", () => {
     });
   });
 
-  it("drops non-http(s) links and avatars", () => {
+  it("drops non-http(s) links, avatars and banners", () => {
     const owner = normalizeOwner({
       name: "Ada",
       avatar_url: "javascript:alert(1)",
+      banner_url: "data:image/svg+xml,<svg/>",
       links: { github: "data:text/html,x", portfolio: "not a url", youtube: "https://youtu.be/x" },
     });
     expect(owner?.avatar_url).toBeNull();
+    expect(owner?.banner_url).toBeNull();
     expect(owner?.links).toEqual({ github: null, linkedin: null, youtube: "https://youtu.be/x", portfolio: null });
+  });
+
+  it("keeps a safe banner image URL", () => {
+    const owner = normalizeOwner({ name: "Ada", banner_url: " https://example.com/banner.jpg " });
+    expect(owner?.banner_url).toBe("https://example.com/banner.jpg");
   });
 
   it("returns null when there is nothing to show or the input is not an object", () => {

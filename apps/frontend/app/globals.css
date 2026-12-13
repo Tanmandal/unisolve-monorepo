@@ -328,6 +328,69 @@ h2 {
   stroke-linejoin: round;
 }
 
+/* --- Optional banner image ----------------------------------------------
+   When banner_url is set, the picture REPLACES the default dark/dotted theme in the band: no
+   indigo, no dot grid, no glows. To keep the text readable on any picture (even a pure white
+   one) the image is softly blurred and dimmed, with a neutral black wash that is a little
+   stronger on the left where the name and bio sit. Worst case (white image) is still about
+   5:1 for white text, more on the left. Loose text also gets a soft shadow; the tiles, chips
+   and buttons are solid white cards, so the picture cannot affect them. */
+
+.profile-header--banner {
+  /* Shown only for a moment while the image loads: neutral, not the default theme. */
+  background-color: #14141a;
+  background-image: none;
+}
+
+.profile-header__banner {
+  position: absolute;
+  /* Slightly oversized so the blurred edges never show a lighter rim. */
+  inset: -16px;
+  z-index: 0;
+  width: calc(100% + 32px);
+  height: calc(100% + 32px);
+  object-fit: cover;
+  object-position: center;
+  filter: blur(5px) brightness(0.72) saturate(1.05);
+  pointer-events: none;
+  user-select: none;
+}
+
+.profile-header--banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.52) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+/* Everything that is not the image sits above the scrim. */
+.profile-header > :not(.profile-header__banner) {
+  position: relative;
+  z-index: 2;
+}
+
+.profile-header--banner .profile-header__name,
+.profile-header--banner .profile-header__username,
+.profile-header--banner .profile-header__headline,
+.profile-header--banner .profile-header__bio {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+.profile-header--banner .profile-header__username {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.profile-header--banner .profile-header__bio {
+  color: rgba(255, 255, 255, 0.9);
+}
+
 /* The tiles and the social buttons sit side by side; no dividers between them. */
 .profile-header__tiles,
 .profile-header__links {

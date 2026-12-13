@@ -19,6 +19,7 @@ class OwnerProfile(BaseModel):
     headline: str | None = None
     bio: str | None = None
     avatar_url: str | None = None
+    banner_url: str | None = None  # optional wide image behind the profile header
     location: str | None = None
     organization: str | None = None
     joined_year: int | None = None

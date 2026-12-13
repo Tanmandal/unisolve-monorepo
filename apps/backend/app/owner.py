@@ -84,6 +84,7 @@ def load_owner_profile(settings: Settings) -> OwnerProfile | None:
         headline=_text(settings.profile_headline) or _text(raw.get("headline")),
         bio=_text(settings.profile_bio) or _text(raw.get("bio")),
         avatar_url=avatar_url,
+        banner_url=_http_url(settings.profile_banner_url or raw.get("banner_url"), "banner_url"),
         location=_text(settings.profile_location) or _text(raw.get("location")),
         organization=_text(settings.profile_organization) or _text(raw.get("organization")),
         joined_year=settings.profile_joined_year or _year(raw.get("joined_year")),

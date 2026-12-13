@@ -212,6 +212,7 @@ const EMPTY_OWNER: OwnerProfile = {
   headline: null,
   bio: null,
   avatar_url: null,
+  banner_url: null,
   location: null,
   organization: null,
   joined_year: null,
