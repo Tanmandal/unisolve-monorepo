@@ -6,6 +6,9 @@ changes its markup, this is the only file that should need updating.
 
   * fetch_problemset      - problem set page, fetched once (needs a session);
                             also extracts the profile href (class "account")
+  * fetch_user_page       - public user page (the already-built profile_url):
+                            account-wide submission totals + per-language counts
+  * parse_user_page       - user page HTML -> submission totals dict
   * parse_task_list       - HTML -> list of task dicts
   * fetch_solved_details  - runs get_solve_range for every solved task in parallel
   * get_solve_range       - walks a task's paginated submission list, returns the
@@ -254,6 +257,38 @@ async def fetch_problemset(client):
         'not_attempted': not_attempted,
         'profile_href': profile_href,
     }
+
+
+def parse_user_page(html):
+    """Parse the public user page into account-wide submission totals.
+
+    "Submission count:" -> total; the "Languages" table -> per-language counts.
+    """
+    total_m = re.search(r"Submission count:\s*</td>\s*<td[^>]*>\s*(\d[\d,]*)\s*<", html)
+    language_stats: dict[str, int] = {}
+    lang_m = re.search(r"<h2>\s*Languages\s*</h2>\s*<table[^>]*>.*?</table>", html, re.DOTALL)
+    if lang_m:
+        for name, count in re.findall(
+            r"<td[^>]*>([^<]+)</td>\s*<td[^>]*>\s*(\d[\d,]*)\s*<", lang_m.group(0)
+        ):
+            name = name.strip()
+            if name:
+                language_stats[name] = int(count.replace(",", ""))
+    return {
+        "total_submissions": int(total_m.group(1).replace(",", "")) if total_m else None,
+        "language_stats": language_stats,
+    }
+
+
+async def fetch_user_page(client, profile_url):
+    """Fetch the public user page (`profile_url`, already absolute) and parse it.
+
+    Returns None when there is no user-page link to follow; raises httpx
+    errors when the page itself cannot be fetched.
+    """
+    if not profile_url or "/user/" not in str(profile_url):
+        return None
+    return parse_user_page(await fetch_url(client, str(profile_url)))
 
 
 async def fetch_solved_details(client, solved_tasks, *, stop_at_by_task=None):

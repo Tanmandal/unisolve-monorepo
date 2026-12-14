@@ -52,6 +52,13 @@ class Task(_CSES):
     submissions: list[SubmissionRow] = []  # full history (newest first) for incremental merge
 
 
+class UserPage(_CSES):
+    """Account-wide totals from the public user page (the profile_url)."""
+
+    total_submissions: int | None = None  # None when the page did not show it
+    language_stats: dict[str, int] = {}  # submissions per language
+
+
 class ProblemsetResponse(_CSES):
     total: int
     solved: list[Task] = []

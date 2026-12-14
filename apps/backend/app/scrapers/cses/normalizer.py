@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote, urljoin
 
 from app.models.common import Difficulty, PlatformData, PlatformStatistics, SolvedProblem, Submission
-from app.scrapers.cses.models import ProblemsetResponse, Task
+from app.scrapers.cses.models import ProblemsetResponse, UserPage, Task
 
 CSES_BASE_URL = "https://cses.fi"
 
@@ -36,9 +36,16 @@ def unix_to_datetime(value: int | str | None) -> datetime | None:
 
 
 # ---- statistics ----------------------------------------------------------------
-def normalize_statistics(stats: ProblemsetResponse) -> PlatformStatistics:
-    """Only what CSES shows: the solved count. Everything else stays None (never 0)."""
-    return PlatformStatistics(total_solved=len(stats.solved))
+def normalize_statistics(
+    stats: ProblemsetResponse, user: UserPage | None = None
+) -> PlatformStatistics:
+    """Solved count from the problem set; account-wide submission totals from the
+    public user page when it could be fetched."""
+    return PlatformStatistics(
+        total_solved=len(stats.solved),
+        total_submissions=user.total_submissions if user else None,
+        language_stats=dict(user.language_stats) if user else {},
+    )
 
 
 # ---- solved problems -----------------------------------------------------------
@@ -166,7 +173,8 @@ def merge_platform_data(
     """Merge an incremental walk into the stored snapshot.
 
     `fresh` holds only the submissions newer than the snapshot, so lists are merged
-    and the solved count is recomputed; statistics stay what CSES shows.
+    and the solved count is recomputed; the submission totals are whatever the fresh
+    user page provided (None / empty when it could not be fetched).
     """
     merged_submissions, added = merge_submissions(
         previous.recent_submissions, fresh.recent_submissions
@@ -174,7 +182,11 @@ def merge_platform_data(
     merged_solved, merge_warnings = merge_solved_problems(
         previous.solved_problems, fresh.solved_problems
     )
-    statistics = PlatformStatistics(total_solved=len(merged_solved))
+    statistics = PlatformStatistics(
+        total_solved=len(merged_solved),
+        total_submissions=fresh.statistics.total_submissions,
+        language_stats=fresh.statistics.language_stats,
+    )
 
     meta = fresh.metadata.model_copy(deep=True)
     meta.warnings = [

@@ -18,7 +18,7 @@ import pytest
 from pydantic import SecretStr
 
 from app.config import Settings
-from app.models.common import AuthStatus, CollectionStatus, PlatformData
+from app.models.common import AuthStatus, CollectionStatus, PlatformData, PlatformStatistics
 from app.scrapers.cses.exceptions import AuthenticationError, RequestError
 from app.scrapers.cses.scraper import CSESScraper
 from tests.cses.test_cses_incremental import platform_data, solved_problem, submission
@@ -27,6 +27,7 @@ UTC = timezone.utc
 HANDLE = "tester"
 
 PROBLEMSET_URL = "https://cses.fi/problemset/"
+USER_URL = "https://cses.fi/user/1"
 
 
 def sid(task_id: str, time_str: str, occurrence: int = 0) -> str:
@@ -75,6 +76,23 @@ def view_html(rows: list[tuple[str, str, str]], *, next_page: int | None = None,
         "<html><body><table>\n"
         "<tr><th>Time</th><th>Language</th><th>Result</th></tr>\n"
         f"{trs}\n</table>{nxt}</body></html>"
+    )
+
+
+def user_html(total: int | str, languages: dict[str, int]) -> str:
+    """The public user page: submission count + per-language submission counts."""
+    rows = "".join(
+        f"<tr><td >{lang}</td><td >{count}</td><td >50.00%</td></tr>"
+        for lang, count in languages.items()
+    )
+    return (
+        "<html><body>"
+        '<h2>User information</h2><table class="summary-table narrow">'
+        f"<tr><td >Submission count:</td><td >{total}</td></tr>"
+        "</table>"
+        '<h2>Languages</h2><table class="narrow">'
+        "<thead><tr><th >language</th><th >number of submissions</th><th >share</th></tr></thead>"
+        f"{rows}</table></body></html>"
     )
 
 
@@ -157,6 +175,7 @@ async def test_first_run_walks_all_pages_and_stores_full_history():
         "https://cses.fi/problemset/view/1068/2/": view_html(
             [("2026-11-30 10:00:00", "C++", "full")]
         ),
+        USER_URL: user_html("1,234", {"C++": 3, "Python": 1}),
     }
     http = FakeHTTP(pages)
     client = FakeClient(http)
@@ -171,6 +190,9 @@ async def test_first_run_walks_all_pages_and_stores_full_history():
     assert [p.problem_id for p in data.solved_problems] == ["1068"]
     assert data.solved_problems[0].first_submitted_at == cses_dt("2026-11-30 10:00:00")
     assert data.solved_problems[0].last_submitted_at == cses_dt("2026-12-03 10:00:00")
+    assert data.statistics.total_solved == 1
+    assert data.statistics.total_submissions == 1234  # comma-formatted count parsed
+    assert data.statistics.language_stats == {"C++": 3, "Python": 1}
     # Full history: 3 rows, failed attempts kept.
     assert {s.submission_id for s in data.recent_submissions} == {
         sid("1068", "2026-12-03 10:00:00"),
@@ -211,6 +233,7 @@ async def test_incremental_stops_at_overlap_and_merges():
             next_page=2,
         ),
         "https://cses.fi/problemset/view/1068/2/": view_html([(older_time, "C++", "full")]),
+        USER_URL: user_html(3, {"C++": 3}),
     }
     http = FakeHTTP(pages)
     client = FakeClient(http)
@@ -232,6 +255,9 @@ async def test_incremental_stops_at_overlap_and_merges():
     assert data.solved_problems[0].last_submitted_at == cses_dt(new_time)
     assert any("incremental fetch" in w for w in data.metadata.warnings)
     assert data.metadata.solved_problems_status is CollectionStatus.COMPLETE
+    # The user page totals are refreshed on every crawl, incremental included.
+    assert data.statistics.total_submissions == 3
+    assert data.statistics.language_stats == {"C++": 3}
 
 
 async def test_incremental_task_failure_raises_and_leaves_the_snapshot_alone():
@@ -265,6 +291,7 @@ async def test_full_run_partial_task_failure_is_recorded_not_raised():
             [("2026-12-03 10:00:00", "C++", "full")]
         ),
         "https://cses.fi/problemset/view/1083/": view_html([]),
+        USER_URL: user_html(2, {"C++": 2}),
     }
     http = FakeHTTP(pages, fail_urls={"https://cses.fi/problemset/view/1083/"})
     client = FakeClient(http)
@@ -304,6 +331,7 @@ async def test_incremental_login_failure_raises_and_leaves_the_snapshot_alone():
 async def test_zero_solved_problems_is_complete():
     pages = {
         PROBLEMSET_URL: problemset_html(("1068", "zero")),
+        USER_URL: user_html(1, {"Python": 1}),
     }
     http = FakeHTTP(pages)
     client = FakeClient(http)
@@ -315,6 +343,8 @@ async def test_zero_solved_problems_is_complete():
     assert data.metadata.solved_problems_status is CollectionStatus.COMPLETE
     assert data.solved_problems == []
     assert data.statistics.total_solved == 0
+    assert data.statistics.total_submissions == 1
+    assert data.statistics.language_stats == {"Python": 1}
     assert data.recent_submissions == []
 
 
@@ -322,6 +352,7 @@ async def test_non_2xx_http_error_on_task_view_page_propagates_as_failure():
     pages = {
         PROBLEMSET_URL: problemset_html("1068"),
         "https://cses.fi/problemset/view/1068/": FakeResponse("500 Internal Error", status_code=500),
+        USER_URL: user_html(1, {"C++": 1}),
     }
 
     class HTTPErrorFakeHTTP(FakeHTTP):
@@ -342,3 +373,30 @@ async def test_non_2xx_http_error_on_task_view_page_propagates_as_failure():
 
     assert data.metadata.solved_problems_status is CollectionStatus.PARTIAL
     assert "submissions:1068" in data.metadata.failed_sections
+
+
+async def test_user_page_failure_leaves_submission_totals_null():
+    previous = platform_data(
+        username=HANDLE,
+        solved=[solved_problem("1068", datetime(2026, 11, 30, 10, 0, tzinfo=UTC))],
+        submissions=[submission("1068", datetime(2026, 11, 30, 10, 0, tzinfo=UTC), sid="x")],
+        # Stored totals exist, but a failed user page must NOT fall back to them.
+        statistics=PlatformStatistics(total_submissions=10, language_stats={"C++": 10}),
+    )
+    pages = {
+        PROBLEMSET_URL: problemset_html("1068"),
+        "https://cses.fi/problemset/view/1068/": view_html(
+            [("2026-12-03 10:00:00", "C++", "full")]
+        ),
+    }
+    http = FakeHTTP(pages, fail_urls={USER_URL})
+    client = FakeClient(http)
+    store = FakeStore(previous)
+
+    async with scraper_for(client, store) as scraper:
+        data = await scraper.fetch_all()
+
+    assert data.statistics.total_solved == 1  # problem set was fine
+    assert data.statistics.total_submissions is None
+    assert data.statistics.language_stats == {}
+    assert any("user page unavailable" in w for w in data.metadata.warnings)

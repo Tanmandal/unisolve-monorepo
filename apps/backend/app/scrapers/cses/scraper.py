@@ -5,6 +5,7 @@ Request flow:
     login (once)
       -> problem set page                             (one request)
       -> view page of every solved task               (all in parallel)
+      -> public user page (the built profile_url)     (one request; submission totals)
 
 The view page lists the task's submissions newest-first, paginated. Every row is
 kept as a Submission (failed attempts included), so the snapshot holds the full
@@ -47,7 +48,7 @@ from app.scrapers.cses.exceptions import (
     RequestError,
     ResponseParsingError,
 )
-from app.scrapers.cses.models import ProblemsetResponse
+from app.scrapers.cses.models import ProblemsetResponse, UserPage
 from app.storage.exceptions import SnapshotCorruptedError
 
 _UNSET: Any = object()  # sentinel: load the previous snapshot from storage
@@ -289,7 +290,17 @@ class CSESScraper:
         meta.auth_status = AuthStatus.AUTHENTICATED
         meta.solved_problems_expected = len(problemset.solved)
         profile_url = normalizer.build_profile_url(problemset.profile_href)
-        statistics = normalizer.normalize_statistics(problemset)
+
+        # The public user page holds account-wide submission totals; fetched on every
+        # crawl (full or incremental). When it fails, the totals stay None/empty.
+        try:
+            raw_user = await queries.fetch_user_page(self._client.http, profile_url)
+            user_page = UserPage.model_validate(raw_user) if raw_user is not None else None
+        except httpx.HTTPError as exc:
+            user_page = None
+            meta.warnings.append(f"user page unavailable: {type(exc).__name__}")
+
+        statistics = normalizer.normalize_statistics(problemset, user_page)
         solved = normalizer.normalize_solved_problems(problemset.solved)
         submissions = normalizer.normalize_submissions(problemset.solved)
 
