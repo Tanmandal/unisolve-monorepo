@@ -32,12 +32,13 @@ def platform_data(
     submissions: list[Submission] | None = None,
     status: CollectionStatus = CollectionStatus.COMPLETE,
     failed: list[str] | None = None,
+    statistics: PlatformStatistics | None = None,
 ) -> PlatformData:
     return PlatformData(
         platform="cses",
         username=username,
         fetched_at=fetched_at or datetime(2026, 12, 2, 12, 0, tzinfo=UTC),
-        statistics=PlatformStatistics(),
+        statistics=statistics or PlatformStatistics(),
         solved_problems=solved or [],
         recent_submissions=submissions or [],
         metadata=FetchMetadata(
@@ -48,12 +49,15 @@ def platform_data(
     )
 
 
-def solved_problem(pid: str, first: datetime, last: datetime | None = None) -> SolvedProblem:
+def solved_problem(
+    pid: str, first: datetime, last: datetime | None = None, topics: list[str] | None = None
+) -> SolvedProblem:
     return SolvedProblem(
         problem_id=pid,
         title=pid,
         first_submitted_at=first,
         last_submitted_at=last or first,
+        topics=topics or [],
     )
 
 
@@ -180,10 +184,28 @@ def test_merge_platform_data_keeps_previous_and_adds_new():
         fetched_at=datetime(2026, 12, 4, 12, 0, tzinfo=UTC),
         solved=[solved_problem("new", window_day)],
         submissions=[submission("new", window_day, sid="s2")],
+        # The fresh user page's account-wide totals.
+        statistics=PlatformStatistics(total_submissions=7, language_stats={"C++": 7}),
     )
     merged = merge_platform_data(previous, fresh, since="2026-12-02")
     assert {p.problem_id for p in merged.solved_problems} == {"old", "new"}
     assert {s.submission_id for s in merged.recent_submissions} == {"s1", "s2"}
     assert merged.statistics.total_solved == 2
+    assert merged.statistics.total_submissions == 7  # fresh user page total
+    assert merged.statistics.language_stats == {"C++": 7}
     assert merged.fetched_at == fresh.fetched_at
     assert any("1 new submissions since 2026-12-02" in w for w in merged.metadata.warnings)
+
+
+def test_merge_platform_data_does_not_fall_back_to_stored_totals():
+    """A failed user page this run (fresh totals None/empty) resets the stored ones."""
+    first = datetime(2026, 11, 1, tzinfo=UTC)
+    previous = platform_data(
+        solved=[solved_problem("old", first)],
+        submissions=[submission("old", first, sid="s1")],
+        statistics=PlatformStatistics(total_submissions=5, language_stats={"C++": 5}),
+    )
+    fresh = platform_data()  # user page failed: empty statistics
+    merged = merge_platform_data(previous, fresh, since="2026-12-02")
+    assert merged.statistics.total_submissions is None
+    assert merged.statistics.language_stats == {}

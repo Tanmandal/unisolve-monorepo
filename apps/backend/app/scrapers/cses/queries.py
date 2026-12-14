@@ -6,7 +6,10 @@ changes its markup, this is the only file that should need updating.
 
   * fetch_problemset      - problem set page, fetched once (needs a session);
                             also extracts the profile href (class "account")
-  * parse_task_list       - HTML -> list of task dicts
+  * fetch_user_page       - public user page (the already-built profile_url):
+                            account-wide submission totals + per-language counts
+  * parse_user_page       - user page HTML -> submission totals dict
+  * parse_task_list       - HTML -> list of task dicts (each with its section topic)
   * fetch_solved_details  - runs get_solve_range for every solved task in parallel
   * get_solve_range       - walks a task's paginated submission list, returns the
                             oldest and newest Accepted solve, plus the latest
@@ -188,26 +191,38 @@ async def get_oldest_solve(client, task_id):
 
 
 def parse_task_list(html):
-    """Parse the problem set HTML into a list of task dicts."""
-    # Tasks have no </li> closing tag - split on <li class="task">
-    parts = html.split('<li class="task">')[1:]
-    results = []
-    for part in parts:
-        end = re.search(r'<li[^>]*>|</ul>', part)
-        content = part[:end.start()] if end else part
+    """Parse the problem set HTML into a list of task dicts.
 
-        id_m = re.search(r'/problemset/task/(\d+)', content)
-        name_m = re.search(r'>([^<]+)</a>', content)
-        detail_m = re.search(r'class="detail">([^<]*)<', content)
-        score_m = re.search(r'class="task-score([^"]*)"', content)
-        score_class = score_m.group(1).strip() if score_m else ""
+    Each <h2> section heading is the topic of the tasks under it (tasks before
+    the first heading get an empty topic).
+    """
+    results: list[dict] = []
+    # re.split with a capture group yields [before, name, body, name, body, ...].
+    # \b[^>]* tolerates attributes/uppercase <H2>; unparsed headings leave their
+    # tasks in the previous section (no such markup on CSES today).
+    parts = re.split(r"<h2\b[^>]*>([^<]*)</h2>", html, flags=re.IGNORECASE)
+    sectioned = [("", parts[0])] + [
+        (name.strip(), body) for name, body in zip(parts[1::2], parts[2::2])
+    ]
+    for topic, body in sectioned:
+        # Tasks have no </li> closing tag - split on <li class="task">
+        for part in body.split('<li class="task">')[1:]:
+            end = re.search(r'<li[^>]*>|</ul>', part)
+            content = part[:end.start()] if end else part
 
-        results.append({
-            'id': id_m.group(1) if id_m else "?",
-            'name': name_m.group(1) if name_m else "?",
-            'detail': detail_m.group(1) if detail_m else "?",
-            'score': score_class,
-        })
+            id_m = re.search(r'/problemset/task/(\d+)', content)
+            name_m = re.search(r'>([^<]+)</a>', content)
+            detail_m = re.search(r'class="detail">([^<]*)<', content)
+            score_m = re.search(r'class="task-score([^"]*)"', content)
+            score_class = score_m.group(1).strip() if score_m else ""
+
+            results.append({
+                'id': id_m.group(1) if id_m else "?",
+                'name': name_m.group(1) if name_m else "?",
+                'detail': detail_m.group(1) if detail_m else "?",
+                'score': score_class,
+                'topic': topic,
+            })
     return results
 
 
@@ -254,6 +269,38 @@ async def fetch_problemset(client):
         'not_attempted': not_attempted,
         'profile_href': profile_href,
     }
+
+
+def parse_user_page(html):
+    """Parse the public user page into account-wide submission totals.
+
+    "Submission count:" -> total; the "Languages" table -> per-language counts.
+    """
+    total_m = re.search(r"Submission count:\s*</td>\s*<td[^>]*>\s*(\d[\d,]*)\s*<", html)
+    language_stats: dict[str, int] = {}
+    lang_m = re.search(r"<h2>\s*Languages\s*</h2>\s*<table[^>]*>.*?</table>", html, re.DOTALL)
+    if lang_m:
+        for name, count in re.findall(
+            r"<td[^>]*>([^<]+)</td>\s*<td[^>]*>\s*(\d[\d,]*)\s*<", lang_m.group(0)
+        ):
+            name = name.strip()
+            if name:
+                language_stats[name] = int(count.replace(",", ""))
+    return {
+        "total_submissions": int(total_m.group(1).replace(",", "")) if total_m else None,
+        "language_stats": language_stats,
+    }
+
+
+async def fetch_user_page(client, profile_url):
+    """Fetch the public user page (`profile_url`, already absolute) and parse it.
+
+    Returns None when there is no user-page link to follow; raises httpx
+    errors when the page itself cannot be fetched.
+    """
+    if not profile_url or "/user/" not in str(profile_url):
+        return None
+    return parse_user_page(await fetch_url(client, str(profile_url)))
 
 
 async def fetch_solved_details(client, solved_tasks, *, stop_at_by_task=None):

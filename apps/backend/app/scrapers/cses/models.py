@@ -46,10 +46,18 @@ class Task(_CSES):
     name: str
     detail: str
     score: str  # CSS class suffix: full / zero / partial / ...
+    topic: str = ""  # <h2> section heading above the task on the problem set page
     oldest_solve: AcceptedSolve | None = None  # only set for solved tasks
     newest_solve: AcceptedSolve | None = None  # only set for solved tasks
     latest_submission: LatestSubmission | None = None  # newest row, any status
     submissions: list[SubmissionRow] = []  # full history (newest first) for incremental merge
+
+
+class UserPage(_CSES):
+    """Account-wide totals from the public user page (the profile_url)."""
+
+    total_submissions: int | None = None  # None when the page did not show it
+    language_stats: dict[str, int] = {}  # submissions per language
 
 
 class ProblemsetResponse(_CSES):
