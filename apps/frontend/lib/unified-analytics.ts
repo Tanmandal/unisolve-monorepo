@@ -77,7 +77,7 @@ function addCounts(
 ): CountEntry[] {
   const totals = new Map<string, number>();
   for (const snapshot of snapshots) {
-    for (const [raw, count] of Object.entries(pick(snapshot))) {
+    for (const [raw, count] of Object.entries(pick(snapshot) ?? {})) {
       if (!(count > 0) || raw.trim() === "") continue;
       const label = normalize(raw);
       totals.set(label, (totals.get(label) ?? 0) + count);

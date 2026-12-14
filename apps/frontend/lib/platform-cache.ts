@@ -1,4 +1,6 @@
 import { CACHE_TTL_MS } from "./cache-config";
+import { clearFallbackAnalyticsCache, fallbackAnalyticsFor } from "./fallback-analytics-cache";
+import { clearGistCache } from "./gist-cache";
 import type { StoredSnapshot } from "./types";
 
 // Browser cache for one platform's snapshot (the response of POST /api/refresh/{platform}).
@@ -91,6 +93,11 @@ function platformKeysIn(store: Storage): string[] {
   return keys;
 }
 
+/**
+ * Cache a freshly accepted snapshot. The language/topic counts rebuilt from its recent
+ * submissions belong to the snapshot they were built from, so they are dropped here and
+ * recomputed (and cached) from the new one, keeping the two caches in step.
+ */
 export function writePlatformCache(
   platform: string,
   snapshot: StoredSnapshot,
@@ -98,6 +105,20 @@ export function writePlatformCache(
 ): void {
   if (CACHE_TTL_MS <= 0) return;
 
+  clearFallbackAnalyticsCache(platform);
+  clearFallbackAnalyticsCache(snapshot.platform);
+  try {
+    storeEntry(platform, snapshot, fileUrl);
+  } finally {
+    try {
+      fallbackAnalyticsFor(snapshot);
+    } catch {
+      /* derived data is best-effort; the panels rebuild it on demand */
+    }
+  }
+}
+
+function storeEntry(platform: string, snapshot: StoredSnapshot, fileUrl: string | null): void {
   const key = keyOf(platform);
   const entry: PlatformCacheEntry = { savedAt: Date.now(), snapshot, fileUrl };
   memory.set(key, entry);
@@ -110,9 +131,11 @@ export function writePlatformCache(
   try {
     store.setItem(key, payload);
   } catch {
-    // The storage quota is shared by every platform. Drop the other stored copies (this
+    // The storage quota is shared by every platform and by the Gist revalidation cache. Drop
+    // the Gist copy first (it only saves a request), then the other stored snapshots (this
     // session still has them in memory) and try once more; otherwise stay memory-only.
     try {
+      clearGistCache();
       for (const other of platformKeysIn(store)) {
         if (other !== key) store.removeItem(other);
       }
@@ -125,6 +148,7 @@ export function writePlatformCache(
 
 /** Forget one platform's cached snapshot, or all of them when no platform is given. */
 export function clearPlatformCache(platform?: string): void {
+  clearFallbackAnalyticsCache(platform);
   const store = storage();
 
   if (platform) {

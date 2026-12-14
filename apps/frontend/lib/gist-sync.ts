@@ -1,3 +1,4 @@
+import { clearGistCache, readGistCache, writeGistCache } from "./gist-cache";
 import { normalizeOwner } from "./owner";
 import type { OwnerProfile, StoredSnapshot } from "./types";
 
@@ -191,10 +192,30 @@ export async function fetchGistContents(gistUrl: string): Promise<GistContents> 
     throw new GistSyncError("malformed", "Invalid Gist URL.");
   }
 
+  // Conditional request: if we hold the previous response, send its ETag. GitHub answers
+  // 304 Not Modified when nothing changed, and a 304 does not count against the rate limit.
+  const cached = readGistCache(gistId);
+  const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
+  if (cached) headers["If-None-Match"] = cached.etag;
+
   const response = await fetchWithTimeout(`${GIST_API_BASE}/${encodeURIComponent(gistId)}`, {
-    headers: { Accept: "application/vnd.github+json" },
+    headers,
   });
+
+  if (response.status === 304) {
+    if (!cached) {
+      throw new GistSyncError("malformed", "GitHub returned 304 for a Gist that was not cached.", 304);
+    }
+    return {
+      snapshots: Object.fromEntries(
+        Object.entries(cached.contents.snapshots).filter(([, snapshot]) => isStoredSnapshot(snapshot)),
+      ),
+      owner: cached.contents.owner,
+    };
+  }
+
   if (!response.ok) {
+    if (response.status === 404) clearGistCache(gistId); // the Gist is gone; its cached copy is too
     throw await classifyHttpError(response, true);
   }
 
@@ -256,7 +277,13 @@ export async function fetchGistContents(gistUrl: string): Promise<GistContents> 
     }
   }
 
-  return { snapshots, owner };
+  const contents: GistContents = { snapshots, owner };
+
+  // Remember this response under its ETag for the next conditional request.
+  const etag = response.headers.get("etag");
+  if (etag) writeGistCache(gistId, etag, contents);
+
+  return contents;
 }
 
 /** Snapshots only; see `fetchGistContents` for the owner's details as well. */

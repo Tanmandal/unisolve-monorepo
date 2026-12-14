@@ -2,7 +2,11 @@
 
 import type { PlatformState } from "@/lib/use-dashboard-data";
 import { deriveDashboardStats } from "@/lib/derived-stats";
+import { fallbackAnalyticsFor } from "@/lib/fallback-analytics-cache";
+import { withFallbackAnalytics } from "@/lib/fallback-analytics";
 import { firstAcceptedView } from "@/lib/first-accepted";
+import { languageShares, mergeLanguages, mergeTopics } from "@/lib/unified-analytics";
+import { LanguagesCard, TopicsCard } from "./AnalyticsCards";
 import { ContestPanel } from "./ContestPanel";
 import DashboardHeader from "./DashboardHeader";
 import { DifficultyBreakdown } from "./DifficultyBreakdown";
@@ -72,6 +76,13 @@ export default function PlatformPanel({ platform, state, onRefresh }: PlatformPa
   const stats = deriveDashboardStats(snapshot);
   const difficultyNote = difficultyNoteFor(snapshot.platform, stats.difficulty?.counted ?? false);
   const firstAccepted = firstAcceptedView([snapshot]);
+  // Derived from the snapshot already loaded (or restored from the client cache), exactly as
+  // the unified tab does it: no request. When the platform's own language/topic stats are
+  // empty they are rebuilt from recent_submissions (cached per snapshot); stats the platform
+  // did supply are never replaced. The stored snapshot itself is left untouched.
+  const analyticsSnapshot = withFallbackAnalytics(snapshot, fallbackAnalyticsFor(snapshot));
+  const topics = mergeTopics([analyticsSnapshot]);
+  const languageRows = languageShares(mergeLanguages([analyticsSnapshot]));
   const notices = [
     ...metadata.failed_sections.map((section) => `Could not load: ${section}`),
     ...metadata.warnings,
@@ -117,8 +128,23 @@ export default function PlatformPanel({ platform, state, onRefresh }: PlatformPa
 
       <StatsGrid stats={stats} />
       <ContestPanel contest={snapshot.statistics.contest} />
-      <DifficultyBreakdown mix={stats.difficulty} note={difficultyNote} />
-      <SubmissionBubbleCalendar snapshot={snapshot} firstAccepted={firstAccepted} />
+
+      {/* Challenge Mix, Top Topics and Languages Used sit side by side in one row, as in the
+          unified tab's Analytics grid; each card is left out when the JSON has no data.
+          Submission Rhythm stays at the very bottom as a full-width row. */}
+      {stats.difficulty !== null || topics.length > 0 || languageRows.length > 0 ? (
+        <div className="u-section">
+          <div className="analytics-grid">
+            <DifficultyBreakdown mix={stats.difficulty} note={difficultyNote} />
+            <TopicsCard topics={topics} />
+            <LanguagesCard languages={languageRows} />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="u-section">
+        <SubmissionBubbleCalendar snapshot={snapshot} firstAccepted={firstAccepted} />
+      </div>
     </article>
   );
 }
