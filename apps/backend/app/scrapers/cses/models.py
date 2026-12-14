@@ -46,6 +46,7 @@ class Task(_CSES):
     name: str
     detail: str
     score: str  # CSS class suffix: full / zero / partial / ...
+    topic: str = ""  # <h2> section heading above the task on the problem set page
     oldest_solve: AcceptedSolve | None = None  # only set for solved tasks
     newest_solve: AcceptedSolve | None = None  # only set for solved tasks
     latest_submission: LatestSubmission | None = None  # newest row, any status

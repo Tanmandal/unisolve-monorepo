@@ -50,10 +50,11 @@ def normalize_statistics(
 
 # ---- solved problems -----------------------------------------------------------
 def normalize_solved_problem(task: Task) -> SolvedProblem:
-    # CSES has no difficulty or topic tags. first/last_submitted_at are the times
+    # CSES has no difficulty ratings. first/last_submitted_at are the times
     # of the oldest and newest Accepted submissions of the task, both taken from
     # the same walk of its submission list (they are equal when solved only once).
-    # They stay None if the solve details could not be fetched.
+    # They stay None if the solve details could not be fetched. The problem set
+    # page's <h2> section heading is the task's one topic.
     return SolvedProblem(
         problem_id=task.id,
         title=task.name,
@@ -65,7 +66,7 @@ def normalize_solved_problem(task: Task) -> SolvedProblem:
         last_submitted_at=(
             unix_to_datetime(task.newest_solve.unix_time) if task.newest_solve else None
         ),
-        topics=[],
+        topics=[task.topic] if task.topic else [],
     )
 
 

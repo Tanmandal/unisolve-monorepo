@@ -49,12 +49,15 @@ def platform_data(
     )
 
 
-def solved_problem(pid: str, first: datetime, last: datetime | None = None) -> SolvedProblem:
+def solved_problem(
+    pid: str, first: datetime, last: datetime | None = None, topics: list[str] | None = None
+) -> SolvedProblem:
     return SolvedProblem(
         problem_id=pid,
         title=pid,
         first_submitted_at=first,
         last_submitted_at=last or first,
+        topics=topics or [],
     )
 
 

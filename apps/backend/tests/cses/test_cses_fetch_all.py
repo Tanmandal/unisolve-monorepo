@@ -58,7 +58,8 @@ def problemset_html(*task_specs: tuple[str, str] | str) -> str:
     tasks = "\n".join(items)
     return (
         '<html><body><a class="account" href="/user/1">me</a>'
-        f'<ul class="task-list">{tasks}</ul></body></html>'
+        # Padded heading on purpose: parse_task_list must strip section names.
+        f'<h2>  Introductory Problems  </h2><ul class="task-list">{tasks}</ul></body></html>'
     )
 
 
@@ -190,6 +191,8 @@ async def test_first_run_walks_all_pages_and_stores_full_history():
     assert [p.problem_id for p in data.solved_problems] == ["1068"]
     assert data.solved_problems[0].first_submitted_at == cses_dt("2026-11-30 10:00:00")
     assert data.solved_problems[0].last_submitted_at == cses_dt("2026-12-03 10:00:00")
+    # The problem set's <h2> section heading is the task's topic.
+    assert data.solved_problems[0].topics == ["Introductory Problems"]
     assert data.statistics.total_solved == 1
     assert data.statistics.total_submissions == 1234  # comma-formatted count parsed
     assert data.statistics.language_stats == {"C++": 3, "Python": 1}
@@ -218,6 +221,7 @@ async def test_incremental_stops_at_overlap_and_merges():
                 "1068",
                 datetime(2026, 11, 30, 10, 0, tzinfo=UTC),
                 datetime(2026, 12, 1, 10, 0, tzinfo=UTC),
+                topics=["Old Topic"],  # stale: the fresh section heading must win
             )
         ],
         submissions=[old, older],
@@ -253,6 +257,7 @@ async def test_incremental_stops_at_overlap_and_merges():
     # first stays fixed, last advances to the new accepted submission.
     assert data.solved_problems[0].first_submitted_at == datetime(2026, 11, 30, 10, 0, tzinfo=UTC)
     assert data.solved_problems[0].last_submitted_at == cses_dt(new_time)
+    assert data.solved_problems[0].topics == ["Introductory Problems"]  # fresh topics win
     assert any("incremental fetch" in w for w in data.metadata.warnings)
     assert data.metadata.solved_problems_status is CollectionStatus.COMPLETE
     # The user page totals are refreshed on every crawl, incremental included.
