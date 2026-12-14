@@ -1,5 +1,7 @@
 "use client";
 
+import { fallbackAnalyticsFor } from "@/lib/fallback-analytics-cache";
+import { withFallbackAnalytics } from "@/lib/fallback-analytics";
 import { firstAcceptedView } from "@/lib/first-accepted";
 import { formatAbsoluteTime, formatNumber, formatRelativeTime } from "@/lib/format";
 import { mergeActivity } from "@/lib/unified-calendar";
@@ -59,11 +61,17 @@ export default function OverviewPanel({ platforms, states, onRefreshAll }: Overv
   // Each solved problem on the day of its first accepted submission, across all platforms.
   const firstAccepted = firstAcceptedView(loaded);
 
-  const topics = mergeTopics(loaded);
-  const topicPlatforms = loaded
-    .filter((snapshot) => Object.keys(snapshot.statistics.topic_stats).length > 0)
+  // Platforms whose own language/topic stats are empty contribute counts rebuilt from their
+  // recent submissions (cached per snapshot, see fallback-analytics-cache.ts); platforms that
+  // supplied stats are used as they are.
+  const analyticsSnapshots = loaded.map((snapshot) =>
+    withFallbackAnalytics(snapshot, fallbackAnalyticsFor(snapshot)),
+  );
+  const topics = mergeTopics(analyticsSnapshots);
+  const topicPlatforms = analyticsSnapshots
+    .filter((snapshot) => Object.keys(snapshot.statistics.topic_stats ?? {}).length > 0)
     .map((snapshot) => snapshot.platform);
-  const languageRows = languageShares(mergeLanguages(loaded));
+  const languageRows = languageShares(mergeLanguages(analyticsSnapshots));
   const recent = recentActivity(loaded, 8);
   const hasAnalytics = stats.difficulty !== null || topics.length > 0 || languageRows.length > 0;
 
