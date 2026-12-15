@@ -6,7 +6,7 @@ nav_order: 1
 
 # UniSolve
 
-UniSolve is a dashboard you run yourself. It collects your coding stats from sites like GitHub, LeetCode, Codeforces, CodeChef and HackerRank, and shows them together on one page.
+UniSolve is a dashboard you run yourself. It collects your coding stats from sites like LeetCode, Codeforces, CodeChef, GeeksforGeeks, CSES, NeetCode and Naukri Code360, and shows them together on one page.
 
 You do not need to be a developer to set it up. These docs walk through every step.
 
@@ -18,7 +18,7 @@ You do not need to be a developer to set it up. These docs walk through every st
 
 ## Where to start
 
-1. **Getting started:** what you need and how to run UniSolve for the first time. *(coming next)*
-2. **Configuration:** connect each platform, step by step. *(coming soon)*
+1. [**Getting started**]({% link getting-started.md %}): what you need and how to run UniSolve for the first time.
+2. [**Configuration**]({% link configuration/index.md %}): set up storage and connect each platform, step by step.
 3. **Using the dashboard:** what each number and chart means. *(coming soon)*
 4. **Troubleshooting:** fixes for common problems. *(coming soon)*

@@ -1,0 +1,60 @@
+---
+title: Configuration
+nav_order: 3
+has_children: true
+permalink: /configuration/
+---
+
+# Configuration
+
+All of UniSolve's settings live in one file called `.env` in the project folder. You created it in [Getting started]({% link getting-started.md %}) by copying `.env.example`.
+
+This section explains what to put in it.
+
+1. TOC
+{:toc}
+
+## How `.env` works
+
+Each line is a setting, written as `NAME=value`, with no spaces around the `=`:
+
+```
+CODEFORCES_USERNAME=tourist
+GITHUB_TOKEN=ghp_abc123...
+```
+
+- **A blank value turns the setting off.** `CODEFORCES_USERNAME=` means Codeforces is not connected.
+- **Lines starting with `#` are comments.** They are ignored. Remove the `#` to turn a commented line on.
+- **Restart after editing.** Stop UniSolve with `Ctrl + C` and run it again so the changes are picked up.
+- **Never share this file.** It can hold passwords and tokens. It is already excluded from Git, so it will not be uploaded by accident.
+
+## Two things to set up
+
+**1. Storage (required).** UniSolve saves your collected stats so the dashboard loads fast. It stores them in a GitHub Gist that belongs to your GitHub account. You need to create a token so it can do this. Start with [Storage]({% link configuration/storage.md %}).
+
+**2. Platforms (pick the ones you use).** Each platform you want on the dashboard needs a username, and some need a password or token as well.
+
+## Which platforms are supported
+
+| Platform | What you need | Difficulty |
+|----------|---------------|------------|
+| Codeforces | Username | Easy |
+| CodeChef | Username | Easy |
+| LeetCode | Username. A password or browser cookies give you the full history. | Medium |
+| GeeksforGeeks | Username and password | Easy |
+| CSES | Username and password | Easy |
+| NeetCode | A token copied from your browser | Harder |
+| Naukri Code360 | Two cookies copied from your browser | Harder |
+
+{: .note }
+HackerRank is not supported yet. Its setting exists in `.env`, but filling it in will not add anything to the dashboard for now.
+
+A platform is **on** when you fill in its setting, and **off** when it is blank. You can connect all of them or just one.
+
+## What gets combined
+
+On the **Unified** tab, the dashboard adds up numbers across all the platforms you connected. A problem solved on two sites counts twice. Contest ratings are never added together, because each site uses a different scale, so they stay listed per platform.
+
+Each platform also has its own tab with only its numbers.
+
+Platform-by-platform setup pages are being added to this section.
