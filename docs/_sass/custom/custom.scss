@@ -273,6 +273,122 @@ th {
   outline-offset: 3px;
 }
 
+// ---- Page layout ------------------------------------------------------------------
+// just-the-docs centres a 66rem block and pads both sides with empty space. Instead:
+// a narrow sidebar pinned to the left edge, content filling the rest, and (from
+// 80rem up) an "On this page" list on the right, built by assets/js/on-this-page.js.
+
+@media (min-width: 50rem) {
+  .side-bar {
+    width: 15.5rem;
+    min-width: 15.5rem;
+  }
+
+  .side-bar .site-nav,
+  .side-bar .site-header,
+  .side-bar .site-footer {
+    width: 100%;
+  }
+
+  .side-bar + .main {
+    margin-left: 15.5rem;
+    max-width: none;
+  }
+}
+
+.main-content-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  > * {
+    width: 100%;
+    max-width: 56rem;
+  }
+}
+
+// The sub-pages (Configuration, Developer guide) are always open in the sidebar,
+// so the expand buttons have nothing to do and are removed.
+.nav-list .nav-list-item > .nav-list {
+  display: block;
+}
+
+.nav-list .nav-list-item > .nav-list-expander {
+  display: none;
+}
+
+// "On this page" (right column)
+.us-otp {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .us-has-otp {
+    .us-otp {
+      position: fixed;
+      top: 5.25rem;
+      right: 1.5rem;
+      display: block;
+      width: 14.5rem;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+
+    // Its job is done by the right-hand list.
+    #markdown-toc {
+      display: none;
+    }
+
+    .main-content-wrap {
+      margin-right: 17rem;
+    }
+  }
+}
+
+.us-otp-title {
+  margin: 0 0 8px;
+  color: var(--us-ink);
+  font-family: var(--us-heading);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.us-otp ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--us-line);
+}
+
+.us-otp li {
+  margin: 0;
+}
+
+.us-otp a {
+  display: block;
+  margin-left: -2px;
+  padding: 4px 10px;
+  border-left: 2px solid transparent;
+  color: var(--us-pri-text);
+  line-height: 1.35;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--us-ink);
+  }
+
+  &.is-active {
+    border-left-color: var(--us-pri-text);
+    color: var(--us-ink);
+    font-weight: 700;
+  }
+}
+
+.us-otp .us-otp-l3 a {
+  padding-left: 22px;
+}
+
 // ---- Motion -----------------------------------------------------------------------
 
 @media (prefers-reduced-motion: reduce) {
