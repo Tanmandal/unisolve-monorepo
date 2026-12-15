@@ -65,5 +65,5 @@ It is commented out in `.env.example`. Remove the `#` to use it.
 | What you see | What to do |
 |--------------|------------|
 | No Code360 data | One of the two lines is blank. Both are required. |
-| Code360 rejects the login | The cookies expired or were copied wrongly. Log in again and copy fresh ones. The `ninja_auth_token` lasts about 30 days. |
+| "Code360 refresh token rejected" | The cookies expired or were copied wrongly. Log in again and copy fresh ones. The `ninja_auth_token` lasts about 30 days. |
 | Some problems are missing | A few requests failed. Run the refresh again later, or lower `CODE360_CONCURRENCY`. |

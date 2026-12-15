@@ -114,5 +114,5 @@ These are commented out in `.env.example`.
 |--------------|------------|
 | "No Firebase token found" in the console | You are not logged in, or the page has not finished loading. Log in, refresh the page, and run the script again. |
 | NeetCode data is missing | `NEETCODE_REFRESH_TOKEN` is blank. Fill it in and restart. |
-| NeetCode login stops working later | The token was revoked, for example after you logged out of NeetCode everywhere. Get a new token with the steps above. |
+| "NeetCode rejected the refresh token" | The token was revoked, for example after you logged out of NeetCode everywhere. Get a new token with the steps above. |
 | Requests are refused | NeetCode is rate-limiting. Lower `NEETCODE_CONCURRENCY` and try again later. |

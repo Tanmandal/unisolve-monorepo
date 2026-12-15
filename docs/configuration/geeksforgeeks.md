@@ -51,5 +51,5 @@ These are commented out in `.env.example`. Remove the `#` to use them.
 
 | What you see | What to do |
 |--------------|------------|
-| Login fails | Check the email and password in `.env`. Try logging in on the GFG website with the same details. |
+| "GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD." | Check the email and password in `.env`. Try logging in on the GFG website with the same details. |
 | No GFG data | One of the two lines is blank. Both are required. |

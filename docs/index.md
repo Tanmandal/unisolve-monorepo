@@ -23,4 +23,4 @@ You do not need to be a developer to set it up. These docs walk through every st
 3. [**Using the dashboard**]({% link dashboard.md %}): what each number and chart means.
 4. [**Profile setup**]({% link profile.md %}): set your name, picture and links.
 5. [**Hosting**]({% link hosting.md %}): run UniSolve on a server.
-6. **Troubleshooting:** fixes for common problems. *(coming soon)*
+6. [**Troubleshooting**]({% link troubleshooting.md %}): fixes for common problems.

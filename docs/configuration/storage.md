@@ -82,5 +82,5 @@ If `GITHUB_GIST_ID` is already set, the command refuses to run. That is on purpo
 | What you see | What to do |
 |--------------|------------|
 | "Set GITHUB_TOKEN in the root .env file" | The token is missing or blank. Check the line in `.env` and restart. |
-| An authorization error from GitHub | The token expired, was deleted, or does not have the `gist` scope. Make a new one. |
-| "Gist not found" | The `GITHUB_GIST_ID` is wrong, or belongs to another account. Check it, or remove the line. |
+| "GitHub rejected the token (HTTP 401)" (or 403) | The token expired, was deleted, or does not have the `gist` scope. Make a new one. |
+| "Gist ... was not found or is not accessible with this token" | The `GITHUB_GIST_ID` is wrong, or belongs to another account. Check it, or remove the line. |

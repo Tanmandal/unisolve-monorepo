@@ -46,5 +46,5 @@ A complete snapshot is never replaced by a partial one. See [Storage]({% link co
 | What you see | What to do |
 |--------------|------------|
 | No CodeChef data | `CODECHEF_USERNAME` is blank. Fill it in and restart. |
-| "User not found" | The username is misspelled. Check it against your profile address. |
+| "CodeChef user '...' was not found." | The username is misspelled. Check it against your profile address. |
 | Collection stops partway | CodeChef rate-limiting. Wait a while and try again, or turn on `ALLOW_PARTIAL_SNAPSHOTS`. |

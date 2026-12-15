@@ -104,7 +104,7 @@ These are commented out in `.env.example`. Remove the `#` to use them.
 | What you see | What to do |
 |--------------|------------|
 | Totals show but the solved list is empty | You only set a username. Add a password or cookies (Level 2). |
-| "The configured session is not signed in" | The password is wrong, or the cookies expired. Check the password, or copy new cookies. |
+| "LeetCode reports the configured session is not signed in" or "LeetCode rejected login" | The password is wrong, or the cookies expired. Check the password, or copy new cookies. |
 | "The configured session belongs to ..., not ..." | `LEETCODE_USERNAME` is a different account from the password or cookies. Make them the same account. |
-| "User not found" | The username is misspelled. Check your profile address. |
+| "LeetCode user '...' was not found." | The username is misspelled. Check your profile address. |
 | Collection is slow or stops partway | LeetCode is rate-limiting. Lower `LEETCODE_CONCURRENCY` and try again later. |
