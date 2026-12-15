@@ -1,0 +1,118 @@
+---
+title: Using the dashboard
+nav_order: 4
+---
+
+# Using the dashboard
+
+This page explains what you see on the dashboard and what each number means.
+
+1. TOC
+{:toc}
+
+## Tabs
+
+The dashboard has one **Unified** tab that combines every platform you connected, and one tab for each platform with only that platform's numbers.
+
+Switching tabs is instant. The data is loaded once when the dashboard opens, and switching only changes what is shown.
+
+## Keeping data up to date
+
+Each tab shows when its data was last updated, for example "Updated 3 hours ago". Hover over the small info icon to see the exact time.
+
+Press **Check for updates** to ask UniSolve whether newer data is available. On the Unified tab, **Check all for updates** does this for every platform at once.
+
+This button does not always collect everything again. UniSolve only collects fresh data when the saved data is older than the refresh interval, which is 24 hours by default (see [Storage]({% link configuration/storage.md %})). You will see one of these results:
+
+| Message | What it means |
+|---------|---------------|
+| Already up to date | The saved data is recent enough, so nothing was collected |
+| Updated successfully | New data was collected and saved |
+| Update rejected | New data was collected but not saved. The reason is shown next to the message. |
+
+If a platform has never been collected, you will see a **Collect snapshot** button instead. Press it to collect the data for the first time.
+
+### Notices
+
+Sometimes a yellow box appears above the numbers.
+
+- **Partial data:** some sections could not be collected, for example because a platform refused too many requests. What was collected is still shown.
+- **Collection notes:** the data is complete, but the collection left a remark, such as "0 newly solved problems since ...".
+
+## The main numbers
+
+These tiles sit at the top of each tab.
+
+| Tile | What it means |
+|------|---------------|
+| **Problems Conquered** | The number of different problems you have solved |
+| **Shots Fired** | Every attempt you made, whether it passed or failed |
+| **Bullseyes** | The attempts that were accepted |
+| **Hit Rate** | Bullseyes divided by Shots Fired, as a percentage. A higher number means fewer failed attempts. |
+| **On Fire** | Your current streak: the days in a row with at least one submission, ending today or yesterday |
+| **Blaze Record** | Your longest streak ever, in days |
+| **Grind Days** | The number of days on which you made at least one submission |
+
+{: .note }
+A tile is left out when a platform gives no data to work it out from, rather than showing a dash or a zero.
+
+### How days are counted
+
+- Days are counted in **UTC**, not your local time. A submission made late at night in your timezone can land on the next day.
+- Your streak is not broken if you simply have not submitted yet today. It counts back from yesterday until you do.
+- Some platforms, like CSES, do not provide an activity calendar. For those, UniSolve works out your active days from your submission times, and the tiles say "from tracked submissions".
+
+### On the Unified tab
+
+- **Counts are added across platforms.** A problem you solved on two sites counts twice in Problems Conquered.
+- **Streaks and Grind Days use all your active days together.** A day on which you submitted on two sites counts once.
+
+## Arena (contests)
+
+The Arena section shows contest performance: your rating, your peak rating, how many contests you took part in (**Battles**), and your rank title where the platform has one.
+
+- **A platform appears here only if you have taken part in contests on it.** Platforms with no contests are hidden.
+- **Ratings are never added together.** Each site uses its own scale, so they are listed per platform.
+- The Unified tab shows the total number of battles across all platforms at the top of the section.
+
+## Analytics
+
+Three cards show how your solving breaks down.
+
+- **Challenge Mix:** your solved problems split into easy, medium and hard. Where a platform does not label difficulty, its problems show as *Unclassified*.
+  - **Codeforces** has no difficulty labels, so problems are grouped by rating: up to 1200 is easy, up to 1900 is medium, and higher is hard. Problems without a rating are unclassified.
+- **Top Topics:** the topics you have solved the most, such as Array or Graph. Only platforms that report topics contribute, and a note says which ones.
+- **Languages Used:** the share of your solves in each programming language. The top four are listed, and the rest are grouped as *Other*.
+
+## Squad Lineup (Unified tab)
+
+Each platform gets a card showing its share of your total solved problems, with its hit rate and current streak underneath. A platform with no data yet shows "No data yet", and the Unified numbers leave it out.
+
+## Recent activity (Unified tab)
+
+A list of your eight newest submissions across all platforms.
+
+## Coding Activity calendar
+
+The calendar shows one bubble for each day you were active.
+
+- **Bigger bubble:** more submissions that day.
+- **Hover or tap** a day to see its details, such as how many submissions it had and how many passed.
+- **Pulsing bubble:** marks your current streak or your busiest day.
+
+### Colors
+
+| Color | Meaning |
+|-------|---------|
+| Teal | Accepted submissions |
+| Pink | Failed submissions |
+| Grey | Volume only: the platform told us how many submissions, but not how many passed |
+
+### Controls
+
+- **Show:** choose **All submissions**, or **First accepted only**, which marks only the day you first solved each problem. The second choice appears when UniSolve has that information.
+- **Year buttons:** switch to another year.
+- **Donut:** each bubble is split into a passed part and a failed part.
+- **Pass-rate tint:** each bubble is one color, shaded by how many submissions passed.
+
+A line under the calendar tells you if the pass/fail split is only known for recent days. Older days then show volume only.
