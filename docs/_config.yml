@@ -18,8 +18,6 @@ aux_links:
   "View on GitHub":
     - https://github.com/sinster23/unisolve-monorepo
 
-# Existing developer notes have no front matter yet; keep them out of the site for now.
+# Developer notes without front matter are kept out of the site.
 exclude:
-  - architecture.md
-  - scraper-development.md
   - neetcode-token.md

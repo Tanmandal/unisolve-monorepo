@@ -26,3 +26,4 @@ You do not need to be a developer to set it up. These docs walk through every st
 5. [**Hosting**]({% link hosting.md %}): run UniSolve on a server.
 6. [**Troubleshooting**]({% link troubleshooting.md %}): fixes for common problems. You can search it for the error you see.
 7. [**Privacy and FAQ**]({% link privacy-and-faq.md %}): what is public, what your passwords are used for, and common questions.
+8. [**Developer guide**]({% link developer/index.md %}): how UniSolve is built, how to add a platform and how to run the tests. Only needed if you want to contribute.
