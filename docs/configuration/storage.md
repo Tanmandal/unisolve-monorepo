@@ -74,7 +74,7 @@ If `GITHUB_GIST_ID` is already set, the command refuses to run. That is on purpo
 | `GITHUB_TOKEN` | Yes | Lets UniSolve create and edit your Gist |
 | `GITHUB_USERNAME` | No | Fills in your GitHub picture and link |
 | `GITHUB_GIST_ID` | No | Pins UniSolve to one specific Gist |
-| `DATA_REFRESH_INTERVAL_HOURS` | No | How long saved stats count as fresh before they are collected again. Default `24`. |
+| `DATA_REFRESH_INTERVAL_HOURS` | No | How long saved stats count as fresh before they are collected again. Default `24`. If you build the dashboard yourself, also set `NEXT_PUBLIC_DATA_REFRESH_INTERVAL_HOURS` to the same number (see [Hosting]({% link hosting.md %}#build-time-settings)). |
 | `ALLOW_PARTIAL_SNAPSHOTS` | No | Default `false`: only complete collections are saved. Set `true` to also save partial ones, which helps on platforms that cut off mid-collection. |
 
 ## Common problems

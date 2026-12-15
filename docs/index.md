@@ -22,4 +22,5 @@ You do not need to be a developer to set it up. These docs walk through every st
 2. [**Configuration**]({% link configuration/index.md %}): set up storage and connect each platform, step by step.
 3. [**Using the dashboard**]({% link dashboard.md %}): what each number and chart means.
 4. [**Profile setup**]({% link profile.md %}): set your name, picture and links.
-5. **Troubleshooting:** fixes for common problems. *(coming soon)*
+5. [**Hosting**]({% link hosting.md %}): run UniSolve on a server.
+6. **Troubleshooting:** fixes for common problems. *(coming soon)*
