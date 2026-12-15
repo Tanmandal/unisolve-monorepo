@@ -56,7 +56,7 @@ class UserNotFoundError(ExampleError):
 
 The base class is how the refresh service tells an expected failure from a bug. An error that inherits from your base is recorded as a failed refresh, and the old data stays in place. Any other exception is treated as a bug and propagates.
 
-Keep error messages meaningful for the person running UniSolve, because they appear in the logs and in [Troubleshooting]({% link troubleshooting.md %}). Never include a password, token or cookie in one.
+Keep error messages meaningful for the person running UniSolve, because they appear in the logs and in [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}). Never include a password, token or cookie in one.
 
 ### 3. Write the scraper class
 
@@ -136,7 +136,7 @@ An optional `live_check.py` next to the tests is a handy script for trying the a
 
 - Add a page under `docs/configuration/` for the platform, following the others, and add it to the table in `docs/configuration/index.md`.
 - Add it to the platform list in `README.md`.
-- Add any new error message to [Troubleshooting]({% link troubleshooting.md %}), using the exact text from the code.
+- Add any new error message to [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}), using the exact text from the code.
 
 ## Frontend
 
@@ -145,7 +145,7 @@ You should not need to change the frontend. It builds the platform tabs from the
 ## Check it works
 
 1. Run `python -m pytest` from `apps/backend`.
-2. Fill in the new setting in `.env`, start the backend, and call `POST /api/refresh/<key>`. You can use the `refresh` requests in the [Bruno collection]({% link developer/api-tests.md %}).
+2. Fill in the new setting in `.env`, start the backend, and call `POST /api/refresh/<key>`. You can use the `refresh` requests in the [Bruno collection]({{ site.baseurl }}{% link developer/api-tests.md %}).
 3. Open the Gist and check that `<key>.json` and `manifest.json` look right.
 
 {: .warning }

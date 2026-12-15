@@ -8,7 +8,7 @@ nav_order: 5
 The top of your dashboard shows your picture, name, headline and links. This page explains where those details come from and how to change them.
 
 {: .warning }
-**Your profile is public.** The details are saved in your public Gist (see [Storage]({% link configuration/storage.md %})), and `profile.json` is committed with the project. Only put in what you are happy for anyone to see. Never put passwords or tokens here.
+**Your profile is public.** The details are saved in your public Gist (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})), and `profile.json` is committed with the project. Only put in what you are happy for anyone to see. Never put passwords or tokens here.
 
 1. TOC
 {:toc}
@@ -92,7 +92,7 @@ Overrides are handy when you do not want to edit a file that is committed to the
 
 If you do not set a picture or a GitHub link yourself, UniSolve can fill them in from your GitHub username.
 
-1. Set `GITHUB_USERNAME` in `.env` (see [Storage]({% link configuration/storage.md %})).
+1. Set `GITHUB_USERNAME` in `.env` (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})).
 2. Leave `avatar_url` and `links.github` empty.
 
 UniSolve then uses `https://github.com/your-username.png` as your picture and `https://github.com/your-username` as your GitHub link.
@@ -109,7 +109,7 @@ If there is no picture at all, or the picture link does not load, the dashboard 
 ## Seeing your changes
 
 - After editing `profile.json`, save the file and reload the dashboard.
-- After editing `.env`, restart UniSolve first (see [Getting started]({% link getting-started.md %})), then reload the dashboard.
+- After editing `.env`, restart UniSolve first (see [Getting started]({{ site.baseurl }}{% link getting-started.md %})), then reload the dashboard.
 
 The dashboard reads your details from the copy saved in your Gist. UniSolve updates that copy only when something changed, so a change can take one extra reload to appear.
 

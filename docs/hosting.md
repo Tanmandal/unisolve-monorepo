@@ -18,7 +18,7 @@ This page only covers what has been tested: running UniSolve as one app on a ser
 In production, UniSolve is **one app on one port**. The Python part serves both the data (`/api/...`) and the dashboard page itself, so there is only one address to open.
 
 - The dashboard page is built once into plain files (in `apps/frontend/out`). After that it needs no Node.js to be served.
-- There is no database. Your stats live in your Gist (see [Storage]({% link configuration/storage.md %})).
+- There is no database. Your stats live in your Gist (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})).
 - Nothing runs on a schedule in the background. Stats are collected when someone opens the dashboard and the saved data is older than the refresh interval. If nobody opens it, nothing is collected.
 
 ## What the host needs
@@ -32,7 +32,7 @@ You also need a host where you can run a program that keeps running and is reach
 
 ## Set it up
 
-Do these steps on the host. Steps 1 to 4 are the same as on your own computer, so they link back to [Getting started]({% link getting-started.md %}).
+Do these steps on the host. Steps 1 to 4 are the same as on your own computer, so they link back to [Getting started]({{ site.baseurl }}{% link getting-started.md %}).
 
 1. **Get the project** onto the host (Step 1 of Getting started).
 2. **Install the dashboard part:** `npm install` (Step 2).
@@ -103,7 +103,7 @@ When a new version of UniSolve comes out:
 3. Run `npm run build`.
 4. Restart UniSolve.
 
-Changes to `.env` also need a restart. Changes to `profile.json` do not, because it is read each time the dashboard asks for your profile (see [Profile setup]({% link profile.md %})).
+Changes to `.env` also need a restart. Changes to `profile.json` do not, because it is read each time the dashboard asks for your profile (see [Profile setup]({{ site.baseurl }}{% link profile.md %})).
 
 ## Not covered yet
 

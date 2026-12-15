@@ -56,7 +56,7 @@ When a refresh fails, your existing saved stats are **not** replaced. The dashbo
 
 | What you see | What it means and what to do |
 |--------------|------------------------------|
-| **No platforms configured**: "Add at least one platform username or credential in the backend configuration." | Nothing is filled in yet. Add at least one platform to `.env` and restart. See [Configuration]({% link configuration/index.md %}). |
+| **No platforms configured**: "Add at least one platform username or credential in the backend configuration." | Nothing is filled in yet. Add at least one platform to `.env` and restart. See [Configuration]({{ site.baseurl }}{% link configuration/index.md %}). |
 | **Could not load your profile** | The page could not get your platform list. The line under the heading says why. See **Backend unavailable** below. |
 | **Backend unavailable**, or "Cannot reach the backend at this origin." | The page loaded, but UniSolve's data part is not answering. Check that UniSolve is still running. Open `/api/health` on the same address. It should show `{"status":"ok"}`. |
 | **Could not collect data**: "`<platform> refresh failed: ...`" | Collecting that platform failed. Use [Start here](#start-here-find-the-real-error). |
@@ -66,11 +66,11 @@ When a refresh fails, your existing saved stats are **not** replaced. The dashbo
 | **No snapshot yet**: "Refresh this platform to collect its first profile snapshot." | Nothing has been collected for this platform yet. Press **Collect snapshot**. |
 | "The update check failed: ... The existing snapshot is still shown." | **Check for updates** failed. The saved stats are still shown. Use [Start here](#start-here-find-the-real-error). |
 | **Backend error**, **Request rejected** or **Something went wrong** | UniSolve's data part hit a problem it did not expect. Look in the terminal for the details. If it keeps happening, report it (see [Still stuck?](#still-stuck)). |
-| **Partial data** or **Collection notes** | Not an error. Some sections could not be collected, or collection had notes. See [Using the dashboard]({% link dashboard.md %}). |
+| **Partial data** or **Collection notes** | Not an error. Some sections could not be collected, or collection had notes. See [Using the dashboard]({{ site.baseurl }}{% link dashboard.md %}). |
 
 ## Storage (GitHub token and Gist)
 
-These come from the GitHub side. See [Storage]({% link configuration/storage.md %}) for setup.
+These come from the GitHub side. See [Storage]({{ site.baseurl }}{% link configuration/storage.md %}) for setup.
 
 | Message | What to do |
 |---------|------------|
@@ -91,7 +91,7 @@ Each table below lists what you may see in the terminal. `...` stands for text t
 
 ### Codeforces and CodeChef
 
-See [Codeforces]({% link configuration/codeforces.md %}) and [CodeChef]({% link configuration/codechef.md %}).
+See [Codeforces]({{ site.baseurl }}{% link configuration/codeforces.md %}) and [CodeChef]({{ site.baseurl }}{% link configuration/codechef.md %}).
 
 | Message | What to do |
 |---------|------------|
@@ -100,12 +100,12 @@ See [Codeforces]({% link configuration/codeforces.md %}) and [CodeChef]({% link 
 | `Codeforces rate limit or outage (HTTP ...).` | Codeforces is limiting requests or is down. Wait and try again. |
 | `Codeforces rate limit reached (call limit exceeded).` | Codeforces says too many requests were made. Wait a few minutes and try again. |
 | `Codeforces API error: ...` | Codeforces reported a problem of its own. The text after the colon is Codeforces' own message. |
-| `CodeChef rate limit or bot challenge (HTTP ...).` | CodeChef's protection blocked the requests. Wait a while and try again. You can also set `ALLOW_PARTIAL_SNAPSHOTS=true` (see [Storage]({% link configuration/storage.md %})). |
+| `CodeChef rate limit or bot challenge (HTTP ...).` | CodeChef's protection blocked the requests. Wait a while and try again. You can also set `ALLOW_PARTIAL_SNAPSHOTS=true` (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})). |
 | `CodeChef page is not a user profile (layout may have changed).` | CodeChef may have changed its website, or the username is wrong. Check the username first. If it is right, report it. |
 
 ### CSES
 
-See [CSES]({% link configuration/cses.md %}).
+See [CSES]({{ site.baseurl }}{% link configuration/cses.md %}).
 
 | Message | What to do |
 |---------|------------|
@@ -116,7 +116,7 @@ See [CSES]({% link configuration/cses.md %}).
 
 ### GeeksforGeeks
 
-See [GeeksforGeeks]({% link configuration/geeksforgeeks.md %}).
+See [GeeksforGeeks]({{ site.baseurl }}{% link configuration/geeksforgeeks.md %}).
 
 | Message | What to do |
 |---------|------------|
@@ -131,7 +131,7 @@ See [GeeksforGeeks]({% link configuration/geeksforgeeks.md %}).
 
 ### LeetCode
 
-See [LeetCode]({% link configuration/leetcode.md %}).
+See [LeetCode]({{ site.baseurl }}{% link configuration/leetcode.md %}).
 
 | Message | What to do |
 |---------|------------|
@@ -148,7 +148,7 @@ See [LeetCode]({% link configuration/leetcode.md %}).
 
 ### NeetCode
 
-See [NeetCode]({% link configuration/neetcode.md %}).
+See [NeetCode]({{ site.baseurl }}{% link configuration/neetcode.md %}).
 
 | Message | What to do |
 |---------|------------|
@@ -162,7 +162,7 @@ See [NeetCode]({% link configuration/neetcode.md %}).
 
 ### Code360
 
-See [Code360]({% link configuration/code360.md %}).
+See [Code360]({{ site.baseurl }}{% link configuration/code360.md %}).
 
 | Message | What to do |
 |---------|------------|
@@ -187,9 +187,9 @@ See [Code360]({% link configuration/code360.md %}).
 | Situation | What to do |
 |-----------|------------|
 | You changed `.env` | Restart UniSolve. |
-| You changed `profile.json` | Save it and reload the dashboard. See [Profile setup]({% link profile.md %}). |
-| You changed a `NEXT_PUBLIC_` setting | Run `npm run build` again and restart. See [Hosting]({% link hosting.md %}). |
-| You see a short message saying "Backend is running. Start the Next.js frontend on port 3000." | The dashboard page has not been built. Run `npm run build` and restart. See [Hosting]({% link hosting.md %}). |
+| You changed `profile.json` | Save it and reload the dashboard. See [Profile setup]({{ site.baseurl }}{% link profile.md %}). |
+| You changed a `NEXT_PUBLIC_` setting | Run `npm run build` again and restart. See [Hosting]({{ site.baseurl }}{% link hosting.md %}). |
+| You see a short message saying "Backend is running. Start the Next.js frontend on port 3000." | The dashboard page has not been built. Run `npm run build` and restart. See [Hosting]({{ site.baseurl }}{% link hosting.md %}). |
 
 ## Still stuck?
 

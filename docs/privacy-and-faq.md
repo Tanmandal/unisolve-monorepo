@@ -22,7 +22,7 @@ If you do not want your coding stats to be public, do not use UniSolve.
 | File | What it holds |
 |------|---------------|
 | `<platform>.json` (for example `codeforces.json`) | One file per platform you connected. See the list below. |
-| `profile.json` | The profile details you set in [Profile setup]({% link profile.md %}): name, headline, bio, location, links and so on. |
+| `profile.json` | The profile details you set in [Profile setup]({{ site.baseurl }}{% link profile.md %}): name, headline, bio, location, links and so on. |
 | `manifest.json` | A short status list: for each platform, whether the last collection worked, when, and a short error name if it failed. |
 
 A platform file holds:
@@ -34,7 +34,7 @@ A platform file holds:
 - How many submissions you made on each day.
 - Notes about the collection, such as sections that could not be collected.
 
-Some of these are only present when UniSolve could collect them. For example, the full solved list on LeetCode needs a password or cookies (see [LeetCode]({% link configuration/leetcode.md %})).
+Some of these are only present when UniSolve could collect them. For example, the full solved list on LeetCode needs a password or cookies (see [LeetCode]({{ site.baseurl }}{% link configuration/leetcode.md %})).
 
 ### What is never saved
 
@@ -45,7 +45,7 @@ Your **passwords, tokens and cookies are not saved in the Gist**. They stay in y
 
 ### What stays in your browser
 
-To load faster, the dashboard keeps a temporary copy of your profile and stats in your browser's storage. The browser also remembers your theme, your light or dark mode, and your custom colour if you made one (see [Themes and dark mode]({% link dashboard.md %}#themes-and-dark-mode)). None of this is sent anywhere. It is only on the device you opened the dashboard on. Clearing the site's data in your browser removes it.
+To load faster, the dashboard keeps a temporary copy of your profile and stats in your browser's storage. The browser also remembers your theme, your light or dark mode, and your custom colour if you made one (see [Themes and dark mode]({{ site.baseurl }}{% link dashboard.md %}#themes-and-dark-mode)). None of this is sent anywhere. It is only on the device you opened the dashboard on. Clearing the site's data in your browser removes it.
 
 ## What your credentials are used for
 
@@ -60,7 +60,7 @@ All of these are read from `.env` by the Python part of UniSolve. They are never
 ## Deleting your data
 
 1. Open your Gist on [gist.github.com](https://gist.github.com) and delete it.
-2. If you set `GITHUB_GIST_ID` in `.env`, remove that line. Otherwise UniSolve reports that the Gist was not found (see [Troubleshooting]({% link troubleshooting.md %})).
+2. If you set `GITHUB_GIST_ID` in `.env`, remove that line. Otherwise UniSolve reports that the Gist was not found (see [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %})).
 3. Stop using UniSolve, or it creates a new Gist the next time it saves stats.
 
 Clear the dashboard's site data in your browser to remove its local copy.
@@ -73,11 +73,11 @@ No. Leave the lines for platforms you do not use blank, and they are switched of
 
 ### Do I need a GitHub account?
 
-Yes. UniSolve saves your stats in a Gist, and creating one needs a GitHub token. See [Storage]({% link configuration/storage.md %}).
+Yes. UniSolve saves your stats in a Gist, and creating one needs a GitHub token. See [Storage]({{ site.baseurl }}{% link configuration/storage.md %}).
 
 ### How often are my stats updated?
 
-Not on a schedule. UniSolve collects data when you open the dashboard or press **Check for updates**, and only if the saved data is older than the refresh interval, which is 24 hours by default. See [Using the dashboard]({% link dashboard.md %}).
+Not on a schedule. UniSolve collects data when you open the dashboard or press **Check for updates**, and only if the saved data is older than the refresh interval, which is 24 hours by default. See [Using the dashboard]({{ site.baseurl }}{% link dashboard.md %}).
 
 ### Why do my numbers differ from the website?
 
@@ -88,13 +88,13 @@ Here are the usual reasons:
 - **Days are counted in UTC.** A submission late at night in your timezone can land on the next day.
 - **Only part of your data was collected.** A **Partial data** box above the numbers means some sections failed, often because a platform limited the requests. Try again later.
 - **LeetCode with only a username gives limited data.** The full solved list needs a password or cookies.
-- **Difficulty is grouped differently on Codeforces.** It has no easy, medium and hard labels, so UniSolve groups by rating. See [Using the dashboard]({% link dashboard.md %}).
+- **Difficulty is grouped differently on Codeforces.** It has no easy, medium and hard labels, so UniSolve groups by rating. See [Using the dashboard]({{ site.baseurl }}{% link dashboard.md %}).
 
 If a number is still wrong, open an issue on the [project page](https://github.com/sinster23/unisolve-monorepo/issues). Say which platform it is, and what you expected and what you see.
 
 ### A platform tab is missing. Why?
 
-A tab appears only for platforms that have a username or credentials in `.env`. Fill in the line and restart UniSolve. If the tab appears but shows an error, see [Troubleshooting]({% link troubleshooting.md %}).
+A tab appears only for platforms that have a username or credentials in `.env`. Fill in the line and restart UniSolve. If the tab appears but shows an error, see [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}).
 
 ### Can I keep my stats private?
 
@@ -102,11 +102,11 @@ Not with UniSolve as it works today. The Gist is always created as public.
 
 ### Is it safe to put my passwords in `.env`?
 
-The file stays on your own computer or server and is excluded from Git. Keep it that way: do not share it, and do not paste it into a message or an issue. If you host UniSolve, protect the host. See [Hosting]({% link hosting.md %}).
+The file stays on your own computer or server and is excluded from Git. Keep it that way: do not share it, and do not paste it into a message or an issue. If you host UniSolve, protect the host. See [Hosting]({{ site.baseurl }}{% link hosting.md %}).
 
 ### Can others see my dashboard?
 
-On your own computer, the dashboard is only for you. If you host UniSolve on a server, anyone who can reach its address can see it, because UniSolve has no login. See [Hosting]({% link hosting.md %}).
+On your own computer, the dashboard is only for you. If you host UniSolve on a server, anyone who can reach its address can see it, because UniSolve has no login. See [Hosting]({{ site.baseurl }}{% link hosting.md %}).
 
 ### Do I have to host it?
 

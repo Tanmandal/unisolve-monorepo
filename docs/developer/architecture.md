@@ -17,7 +17,7 @@ UniSolve is one repository with a Python backend and a Next.js frontend. It has 
 |------|---------------|
 | `apps/backend` | The FastAPI application and its tests |
 | `apps/frontend` | The Next.js dashboard, built as static files |
-| `bruno` | The API test collection. See [API tests (Bruno)]({% link developer/api-tests.md %}). |
+| `bruno` | The API test collection. See [API tests (Bruno)]({{ site.baseurl }}{% link developer/api-tests.md %}). |
 | `docs` | This documentation site |
 | `profile.json` | Public profile details, committed to the repository |
 | `.env` | Your settings and secrets. Not committed. |
@@ -31,7 +31,7 @@ In development, two processes run side by side, both started by `npm run dev`:
 
 The frontend calls the backend through a configurable base URL, and the backend only accepts browser requests from the origins listed in `CORS_ORIGINS`. The default allows `http://localhost:3000` and `http://127.0.0.1:3000`.
 
-In production, `npm run build` exports the frontend to `apps/frontend/out`, and `npm start` runs FastAPI alone. FastAPI serves the API under `/api` and the exported files at `/`, from one app on one port. The API routes are registered before the static files, so `/api/*` is never swallowed by the frontend. If `apps/frontend/out` does not exist, `/` returns a short message saying the backend is running. See [Hosting]({% link hosting.md %}) for running it for real.
+In production, `npm run build` exports the frontend to `apps/frontend/out`, and `npm start` runs FastAPI alone. FastAPI serves the API under `/api` and the exported files at `/`, from one app on one port. The API routes are registered before the static files, so `/api/*` is never swallowed by the frontend. If `apps/frontend/out` does not exist, `/` returns a short message saying the backend is running. See [Hosting]({{ site.baseurl }}{% link hosting.md %}) for running it for real.
 
 ## Backend
 
@@ -75,7 +75,7 @@ Nothing runs on a timer. A refresh happens only when the dashboard asks for one.
 
 ### Adapters and the registry
 
-`services/registry.py` finds adapters by itself. It looks at every package under `app/scrapers` and registers the ones that follow the convention described in [Adding a platform]({% link developer/adding-a-platform.md %}). The folder name becomes the platform key, which is also the API path (`/api/refresh/codeforces`) and the Gist file name (`codeforces.json`).
+`services/registry.py` finds adapters by itself. It looks at every package under `app/scrapers` and registers the ones that follow the convention described in [Adding a platform]({{ site.baseurl }}{% link developer/adding-a-platform.md %}). The folder name becomes the platform key, which is also the API path (`/api/refresh/codeforces`) and the Gist file name (`codeforces.json`).
 
 `models/common.py` holds the shared models. Each adapter turns its platform's own responses into `PlatformData`, and that is the only shape the rest of the system knows. A value of `None` means the platform did not provide it, which is different from zero.
 
@@ -87,7 +87,7 @@ Nothing runs on a timer. A refresh happens only when the dashboard asks for one.
 - `profile.json`: the owner's public details
 - `manifest.json`: for each platform, the last attempt, whether it worked and a short error name
 
-See [Privacy and FAQ]({% link privacy-and-faq.md %}#what-is-in-the-gist) for what a snapshot contains.
+See [Privacy and FAQ]({{ site.baseurl }}{% link privacy-and-faq.md %}#what-is-in-the-gist) for what a snapshot contains.
 
 ## Frontend
 
@@ -102,4 +102,4 @@ The frontend is a Next.js app with static export, written in TypeScript. It has 
 
 Styles are written in Stylus under `apps/frontend/styles` and compiled to CSS by `npm run styles`. That runs automatically before `npm run dev` and `npm run build`.
 
-The look is controlled by two attributes on the `<html>` element: `data-theme` and `data-mode` (light or dark). A small script in the page head sets them before the first paint, from the browser's storage, so there is no flash of the wrong theme. Theme names and storage keys are listed in `apps/frontend/lib/themes.ts`, and a test fails if that list drifts from the Stylus theme file. See [Themes and dark mode]({% link dashboard.md %}#themes-and-dark-mode) for what a user sees.
+The look is controlled by two attributes on the `<html>` element: `data-theme` and `data-mode` (light or dark). A small script in the page head sets them before the first paint, from the browser's storage, so there is no flash of the wrong theme. Theme names and storage keys are listed in `apps/frontend/lib/themes.ts`, and a test fails if that list drifts from the Stylus theme file. See [Themes and dark mode]({{ site.baseurl }}{% link dashboard.md %}#themes-and-dark-mode) for what a user sees.

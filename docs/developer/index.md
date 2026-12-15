@@ -7,7 +7,7 @@ permalink: /developer/
 
 # Developer guide
 
-This section is for people who want to change UniSolve or add a platform. You do not need it to use UniSolve. If you only want to run your own dashboard, start with [Getting started]({% link getting-started.md %}).
+This section is for people who want to change UniSolve or add a platform. You do not need it to use UniSolve. If you only want to run your own dashboard, start with [Getting started]({{ site.baseurl }}{% link getting-started.md %}).
 
 1. TOC
 {:toc}
@@ -16,9 +16,9 @@ This section is for people who want to change UniSolve or add a platform. You do
 
 | Page | Read it to |
 |------|------------|
-| [Architecture]({% link developer/architecture.md %}) | See how the frontend, backend and Gist fit together |
-| [Adding a platform]({% link developer/adding-a-platform.md %}) | Write a new scraper adapter |
-| [API tests (Bruno)]({% link developer/api-tests.md %}) | Run the API smoke and contract tests |
+| [Architecture]({{ site.baseurl }}{% link developer/architecture.md %}) | See how the frontend, backend and Gist fit together |
+| [Adding a platform]({{ site.baseurl }}{% link developer/adding-a-platform.md %}) | Write a new scraper adapter |
+| [API tests (Bruno)]({{ site.baseurl }}{% link developer/api-tests.md %}) | Run the API smoke and contract tests |
 
 ## Set up for development
 
@@ -42,7 +42,7 @@ You need Node.js and npm, and Python 3.11 or newer.
 
    On Windows PowerShell, use `py -3 -m venv .venv` and `.venv\Scripts\Activate.ps1` instead.
 
-3. Copy `.env.example` to `.env` and fill in what you need, as described in [Configuration]({% link configuration/index.md %}).
+3. Copy `.env.example` to `.env` and fill in what you need, as described in [Configuration]({{ site.baseurl }}{% link configuration/index.md %}).
 
 4. With the virtual environment active, start both apps from the repository root:
 
@@ -59,7 +59,7 @@ You need Node.js and npm, and Python 3.11 or newer.
 | Backend unit tests | `python -m pytest` | `apps/backend`, with the virtual environment active |
 | Frontend unit tests | `npm run test --workspace=@developer-profile/frontend` | Repository root |
 | Frontend lint | `npm run lint --workspace=@developer-profile/frontend` | Repository root |
-| API tests | `bru run bruno --env Local` | Repository root. See [API tests (Bruno)]({% link developer/api-tests.md %}). |
+| API tests | `bru run bruno --env Local` | Repository root. See [API tests (Bruno)]({{ site.baseurl }}{% link developer/api-tests.md %}). |
 
 The backend unit tests do not use the network. Files named `live_check.py` in the test folders are separate scripts you run by hand. They talk to the real platforms and need real credentials in `.env`, so `pytest` does not collect them.
 

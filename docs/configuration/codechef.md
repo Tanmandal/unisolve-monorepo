@@ -39,7 +39,7 @@ CodeChef limits how fast it answers, so a long history can take a while. If Code
 ALLOW_PARTIAL_SNAPSHOTS=true
 ```
 
-A complete snapshot is never replaced by a partial one. See [Storage]({% link configuration/storage.md %}) for details.
+A complete snapshot is never replaced by a partial one. See [Storage]({{ site.baseurl }}{% link configuration/storage.md %}) for details.
 
 ## Common problems
 

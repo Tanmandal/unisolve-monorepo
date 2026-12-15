@@ -12,7 +12,7 @@ This page explains what you see on the dashboard and what each number means.
 
 ## Profile header
 
-The top of the page shows your picture, name, headline and links. They come from `profile.json` and your `.env`. See [Profile setup]({% link profile.md %}) to change them.
+The top of the page shows your picture, name, headline and links. They come from `profile.json` and your `.env`. See [Profile setup]({{ site.baseurl }}{% link profile.md %}) to change them.
 
 Beside your details are up to two small tiles:
 
@@ -25,7 +25,7 @@ A tile for something you have not set is simply left out.
 
 The dashboard has one **Unified** tab that combines every platform you connected, and one tab for each platform with only that platform's numbers.
 
-Next to the tabs, **Open profile Gist** opens the public Gist where your stats are saved. Each platform tab also has a **Raw snapshot** link that opens that platform's saved data. See [what is in the Gist]({% link privacy-and-faq.md %}#what-is-in-the-gist).
+Next to the tabs, **Open profile Gist** opens the public Gist where your stats are saved. Each platform tab also has a **Raw snapshot** link that opens that platform's saved data. See [what is in the Gist]({{ site.baseurl }}{% link privacy-and-faq.md %}#what-is-in-the-gist).
 
 Switching tabs is instant. The data is loaded once when the dashboard opens, and switching only changes what is shown.
 
@@ -35,7 +35,7 @@ Each tab shows when its data was last updated, for example "Updated 3 hours ago"
 
 Press **Check for updates** to ask UniSolve whether newer data is available. On the Unified tab, **Check all for updates** does this for every platform at once.
 
-This button does not always collect everything again. UniSolve only collects fresh data when the saved data is older than the refresh interval, which is 24 hours by default (see [Storage]({% link configuration/storage.md %})). You will see one of these results:
+This button does not always collect everything again. UniSolve only collects fresh data when the saved data is older than the refresh interval, which is 24 hours by default (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})). You will see one of these results:
 
 | Message | What it means |
 |---------|---------------|
@@ -45,9 +45,9 @@ This button does not always collect everything again. UniSolve only collects fre
 
 If a platform has never been collected, you will see a **Collect snapshot** button instead. Press it to collect the data for the first time.
 
-UniSolve never collects on a schedule. It collects only when someone opens the dashboard or presses one of these buttons, and only if the saved data is old enough. See [How often are my stats updated?]({% link privacy-and-faq.md %}#how-often-are-my-stats-updated)
+UniSolve never collects on a schedule. It collects only when someone opens the dashboard or presses one of these buttons, and only if the saved data is old enough. See [How often are my stats updated?]({{ site.baseurl }}{% link privacy-and-faq.md %}#how-often-are-my-stats-updated)
 
-If the check fails, a message says "The update check failed" and your saved numbers stay on screen. See [Troubleshooting]({% link troubleshooting.md %}), where you can search for the message.
+If the check fails, a message says "The update check failed" and your saved numbers stay on screen. See [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}), where you can search for the message.
 
 ### Notices
 
@@ -56,7 +56,7 @@ Sometimes a yellow box appears above the numbers.
 - **Partial data:** some sections could not be collected, for example because a platform refused too many requests. What was collected is still shown.
 - **Collection notes:** the data is complete, but the collection left a remark, such as "0 newly solved problems since ...".
 
-Neither one is an error. If you want to know why a section is missing or what a note means, see [Troubleshooting]({% link troubleshooting.md %}).
+Neither one is an error. If you want to know why a section is missing or what a note means, see [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}).
 
 ## The main numbers
 
@@ -87,7 +87,7 @@ A tile is left out when a platform gives no data to work it out from, rather tha
 - **Streaks and Grind Days use all your active days together.** A day on which you submitted on two sites counts once.
 
 {: .tip }
-If a number does not match what a platform's own website shows, see [Why do my numbers differ from the website?]({% link privacy-and-faq.md %}#why-do-my-numbers-differ-from-the-website)
+If a number does not match what a platform's own website shows, see [Why do my numbers differ from the website?]({{ site.baseurl }}{% link privacy-and-faq.md %}#why-do-my-numbers-differ-from-the-website)
 
 ## Arena (contests)
 
@@ -155,4 +155,4 @@ Choose **Custom** in the Themes panel, then slide to pick a base colour. The pag
 Your colour is saved in your browser and is still applied when you come back. Picking a built-in theme does not delete it: press **Custom** again to bring it back.
 
 {: .note }
-Your theme, mode and custom colour are remembered by the browser you use, not by UniSolve or in your Gist. A different browser or device starts from the default again. See [Privacy and FAQ]({% link privacy-and-faq.md %}).
+Your theme, mode and custom colour are remembered by the browser you use, not by UniSolve or in your Gist. A different browser or device starts from the default again. See [Privacy and FAQ]({{ site.baseurl }}{% link privacy-and-faq.md %}).

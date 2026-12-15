@@ -53,4 +53,4 @@ If you have `CODECHEF_USERNAME` filled in, change `unconfiguredPlatform` to a pl
 
 Add a `.bru` file in the folder for its route, or a new folder, and give it assertions on the status code and on the fields it must return. Keep a request that writes to the Gist clearly named and documented, as `refresh-configured` is.
 
-For logic inside the backend, write a normal `pytest` test instead. See [Developer guide]({% link developer/index.md %}#run-the-tests).
+For logic inside the backend, write a normal `pytest` test instead. See [Developer guide]({{ site.baseurl }}{% link developer/index.md %}#run-the-tests).

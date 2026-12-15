@@ -41,4 +41,4 @@ The first time, UniSolve reads your whole submission history, which can take a l
 |--------------|------------|
 | No Codeforces tab or data | `CODEFORCES_USERNAME` is blank. Fill it in and restart. |
 | "Codeforces user '...' was not found." | The handle is misspelled. Check it against your profile address. |
-| Data looks old | Saved stats are refreshed every 24 hours by default. See `DATA_REFRESH_INTERVAL_HOURS` on the [Storage]({% link configuration/storage.md %}) page. |
+| Data looks old | Saved stats are refreshed every 24 hours by default. See `DATA_REFRESH_INTERVAL_HOURS` on the [Storage]({{ site.baseurl }}{% link configuration/storage.md %}) page. |

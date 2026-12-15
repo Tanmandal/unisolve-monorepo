@@ -94,14 +94,14 @@ UniSolve reads your platform usernames from a file called `.env` in the project 
    **macOS / Linux:** `cp .env.example .env`
 
 2. Open `.env` in any text editor.
-3. Fill in `GITHUB_TOKEN` first. UniSolve needs it to save your stats, and the dashboard will not work without it. [Storage]({% link configuration/storage.md %}) shows how to create one.
+3. Fill in `GITHUB_TOKEN` first. UniSolve needs it to save your stats, and the dashboard will not work without it. [Storage]({{ site.baseurl }}{% link configuration/storage.md %}) shows how to create one.
 4. Fill in your username for each platform you use, for example `CODEFORCES_USERNAME=your_handle`.
 5. **Leave a platform blank to turn it off.** You only need to fill in the ones you use.
 
-Some platforms need more than a username, such as a password or a token. The [Configuration]({% link configuration/index.md %}) section lists what each one needs. For a first run, a token plus a username on one or two platforms is enough.
+Some platforms need more than a username, such as a password or a token. The [Configuration]({{ site.baseurl }}{% link configuration/index.md %}) section lists what each one needs. For a first run, a token plus a username on one or two platforms is enough.
 
 {: .note }
-UniSolve saves your stats in a **public** GitHub Gist on your own account. [Privacy and FAQ]({% link privacy-and-faq.md %}) shows exactly what is stored and what never is.
+UniSolve saves your stats in a **public** GitHub Gist on your own account. [Privacy and FAQ]({{ site.baseurl }}{% link privacy-and-faq.md %}) shows exactly what is stored and what never is.
 
 ## Step 5: Add your profile details
 
@@ -123,7 +123,7 @@ Your name, headline and links shown at the top of the dashboard come from `profi
 {: .warning }
 `profile.json` is public information. Never put passwords or tokens in it. Those go in `.env` only.
 
-Every field is optional. [Profile setup]({% link profile.md %}) explains each one, how to override them from `.env`, and how your picture and GitHub link fill in on their own from `GITHUB_USERNAME`.
+Every field is optional. [Profile setup]({{ site.baseurl }}{% link profile.md %}) explains each one, how to override them from `.env`, and how your picture and GitHub link fill in on their own from `GITHUB_USERNAME`.
 
 ## Step 6: Run it
 
@@ -152,7 +152,7 @@ npm run build
 npm start
 ```
 
-Then open [http://localhost:8000](http://localhost:8000). Keep the Python environment from Step 3 active, because `npm start` needs it. To run UniSolve on a server so you can open it from anywhere, see [Hosting]({% link hosting.md %}).
+Then open [http://localhost:8000](http://localhost:8000). Keep the Python environment from Step 3 active, because `npm start` needs it. To run UniSolve on a server so you can open it from anywhere, see [Hosting]({{ site.baseurl }}{% link hosting.md %}).
 
 ## If something goes wrong
 
@@ -161,15 +161,15 @@ Then open [http://localhost:8000](http://localhost:8000). Keep the Python enviro
 | `python` or `node` is not recognized | The tool is not installed, or the terminal needs to be reopened after installing |
 | `No module named uvicorn` | The Python environment is not active. Repeat the activate line from Step 3 |
 | A platform shows no data | Its username in `.env` is blank or misspelled |
-| An error mentioning `GITHUB_TOKEN` | The storage token is missing. See [Storage]({% link configuration/storage.md %}) |
+| An error mentioning `GITHUB_TOKEN` | The storage token is missing. See [Storage]({{ site.baseurl }}{% link configuration/storage.md %}) |
 | Page does not load at `localhost:3000` | Wait a little longer, then check the terminal for red error text |
 
-For the full list of error messages and how to fix each one, see [Troubleshooting]({% link troubleshooting.md %}). It has a search box, so you can paste the message you see.
+For the full list of error messages and how to fix each one, see [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}). It has a search box, so you can paste the message you see.
 
 ## Next steps
 
-- [Configuration]({% link configuration/index.md %}): connect the rest of your platforms.
-- [Using the dashboard]({% link dashboard.md %}): what each number and chart means.
-- [Profile setup]({% link profile.md %}): your name, picture and links.
-- [Hosting]({% link hosting.md %}): run UniSolve on a server.
-- [Privacy and FAQ]({% link privacy-and-faq.md %}): what is public, and answers to common questions.
+- [Configuration]({{ site.baseurl }}{% link configuration/index.md %}): connect the rest of your platforms.
+- [Using the dashboard]({{ site.baseurl }}{% link dashboard.md %}): what each number and chart means.
+- [Profile setup]({{ site.baseurl }}{% link profile.md %}): your name, picture and links.
+- [Hosting]({{ site.baseurl }}{% link hosting.md %}): run UniSolve on a server.
+- [Privacy and FAQ]({{ site.baseurl }}{% link privacy-and-faq.md %}): what is public, and answers to common questions.
