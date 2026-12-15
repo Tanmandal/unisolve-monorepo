@@ -19,11 +19,13 @@ function ArenaTile({ label, value }: ArenaTileProps) {
 }
 
 function hasContestData(contest: ContestStatistics | null): contest is ContestStatistics {
+  // A platform counts as "played" only if there is a real contest signal. Zero (or null) values
+  // for every field mean the user never took part, so the platform is hidden.
   return (
     contest !== null &&
-    (contest.rating !== null ||
-      contest.max_rating !== null ||
-      contest.contests_attended !== null ||
+    ((contest.rating ?? 0) > 0 ||
+      (contest.max_rating ?? 0) > 0 ||
+      (contest.contests_attended ?? 0) > 0 ||
       Boolean(contest.rank_title))
   );
 }
