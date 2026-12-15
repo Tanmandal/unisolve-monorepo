@@ -1,0 +1,25 @@
+title: UniSolve Docs
+description: Set up and use your own self-hosted coding-profile dashboard.
+
+# GitHub Pages project site: https://sinster23.github.io/unisolve-monorepo
+url: https://sinster23.github.io
+baseurl: /unisolve-monorepo
+
+# Theme (GitHub Pages allows remote themes without a custom workflow)
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+
+search_enabled: true
+heading_anchors: true
+color_scheme: light
+
+aux_links:
+  "View on GitHub":
+    - https://github.com/sinster23/unisolve-monorepo
+
+# Existing developer notes have no front matter yet; keep them out of the site for now.
+exclude:
+  - architecture.md
+  - scraper-development.md
+  - neetcode-token.md
