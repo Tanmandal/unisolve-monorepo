@@ -30,7 +30,3 @@ callouts:
 aux_links:
   "View on GitHub":
     - https://github.com/sinster23/unisolve-monorepo
-
-# Developer notes without front matter are kept out of the site.
-exclude:
-  - neetcode-token.md

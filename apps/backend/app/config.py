@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     # Option 1: LEETCODE_USERNAME (handle or email) + LEETCODE_PASSWORD.
     # Option 2: LEETCODE_SESSION + LEETCODE_CSRF_TOKEN cookies.
-    # When both are set, password login wins; LEETCODE_USERNAME alone scrapes public data.
+    # When both are set, password login wins.
     leetcode_username: str | None = None
     leetcode_password: SecretStr | None = None
     leetcode_session: SecretStr | None = None
@@ -167,6 +167,8 @@ class Settings(BaseSettings):
 
     def is_platform_configured(self, platform: str) -> bool:
         """True when the platform has a username or credentials set in the environment."""
+        if platform == "leetcode":
+            return self.has_leetcode_credentials
         username = getattr(self, f"{platform}_username", None)
         if username and username.strip():
             return True
