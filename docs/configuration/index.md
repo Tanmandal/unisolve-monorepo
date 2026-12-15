@@ -40,11 +40,11 @@ GITHUB_TOKEN=ghp_abc123...
 |----------|---------------|------------|
 | [Codeforces]({% link configuration/codeforces.md %}) | Username | Easy |
 | [CodeChef]({% link configuration/codechef.md %}) | Username | Easy |
-| LeetCode | Username. A password or browser cookies give you the full history. | Medium |
+| [LeetCode]({% link configuration/leetcode.md %}) | Username. A password or browser cookies give you the full history. | Medium |
 | [GeeksforGeeks]({% link configuration/geeksforgeeks.md %}) | Username and password | Easy |
 | [CSES]({% link configuration/cses.md %}) | Username and password | Easy |
-| NeetCode | A token copied from your browser | Harder |
-| Naukri Code360 | Two cookies copied from your browser | Harder |
+| [NeetCode]({% link configuration/neetcode.md %}) | A token copied from your browser | Harder |
+| [Naukri Code360]({% link configuration/code360.md %}) | Two cookies copied from your browser | Harder |
 
 {: .note }
 HackerRank is not supported yet. Its setting exists in `.env`, but filling it in will not add anything to the dashboard for now.
@@ -57,4 +57,4 @@ On the **Unified** tab, the dashboard adds up numbers across all the platforms y
 
 Each platform also has its own tab with only its numbers.
 
-Platform-by-platform setup pages are being added to this section.
+Each platform has its own page in this section. Start with [Storage]({% link configuration/storage.md %}), then connect the platforms you use.
