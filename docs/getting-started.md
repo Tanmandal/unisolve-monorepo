@@ -100,6 +100,9 @@ UniSolve reads your platform usernames from a file called `.env` in the project 
 
 Some platforms need more than a username, such as a password or a token. The [Configuration]({% link configuration/index.md %}) section lists what each one needs. For a first run, a token plus a username on one or two platforms is enough.
 
+{: .note }
+UniSolve saves your stats in a **public** GitHub Gist on your own account. [Privacy and FAQ]({% link privacy-and-faq.md %}) shows exactly what is stored and what never is.
+
 ## Step 5: Add your profile details
 
 Your name, headline and links shown at the top of the dashboard come from `profile.json` in the project folder. Open it and replace the sample values with your own:
@@ -119,6 +122,8 @@ Your name, headline and links shown at the top of the dashboard come from `profi
 
 {: .warning }
 `profile.json` is public information. Never put passwords or tokens in it. Those go in `.env` only.
+
+Every field is optional. [Profile setup]({% link profile.md %}) explains each one, how to override them from `.env`, and how your picture and GitHub link fill in on their own from `GITHUB_USERNAME`.
 
 ## Step 6: Run it
 
@@ -147,7 +152,7 @@ npm run build
 npm start
 ```
 
-Then open [http://localhost:8000](http://localhost:8000). Hosting it online for other people is covered in its own page *(coming soon)*.
+Then open [http://localhost:8000](http://localhost:8000). Keep the Python environment from Step 3 active, because `npm start` needs it. To run UniSolve on a server so you can open it from anywhere, see [Hosting]({% link hosting.md %}).
 
 ## If something goes wrong
 
@@ -159,4 +164,12 @@ Then open [http://localhost:8000](http://localhost:8000). Hosting it online for 
 | An error mentioning `GITHUB_TOKEN` | The storage token is missing. See [Storage]({% link configuration/storage.md %}) |
 | Page does not load at `localhost:3000` | Wait a little longer, then check the terminal for red error text |
 
-A full troubleshooting page is coming later.
+For the full list of error messages and how to fix each one, see [Troubleshooting]({% link troubleshooting.md %}). It has a search box, so you can paste the message you see.
+
+## Next steps
+
+- [Configuration]({% link configuration/index.md %}): connect the rest of your platforms.
+- [Using the dashboard]({% link dashboard.md %}): what each number and chart means.
+- [Profile setup]({% link profile.md %}): your name, picture and links.
+- [Hosting]({% link hosting.md %}): run UniSolve on a server.
+- [Privacy and FAQ]({% link privacy-and-faq.md %}): what is public, and answers to common questions.

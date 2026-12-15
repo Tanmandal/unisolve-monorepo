@@ -1,6 +1,8 @@
 # Developer Profile Aggregator
 
-An open-source, self-hostable dashboard that aggregates developer statistics from GitHub, LeetCode, Codeforces and HackerRank.
+An open-source, self-hostable dashboard that aggregates your coding statistics from Codeforces, CodeChef, LeetCode, GeeksforGeeks, NeetCode, CSES and Naukri Code360, and saves them in a GitHub Gist.
+
+**Documentation:** https://sinster23.github.io/unisolve-monorepo
 
 ## Architecture
 
@@ -35,7 +37,7 @@ Windows PowerShell:
 ```powershell
 cd apps/backend
 py -3 -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cd ../..
 ```
@@ -95,9 +97,20 @@ The intended production model is one FastAPI application serving the frontend an
 
 Docker support may be added as an optional deployment path. It is not needed for local development.
 
-## Initial provider ownership
+## Supported platforms
 
-- Developer 1: GitHub and LeetCode
-- Developer 2: Codeforces and HackerRank
+| Platform | What you need in `.env` |
+|----------|-------------------------|
+| Codeforces | Username |
+| CodeChef | Username |
+| LeetCode | Username. A password or browser cookies give the full solved history. |
+| GeeksforGeeks | Username and password |
+| CSES | Username and password |
+| NeetCode | A refresh token copied from your browser (see above) |
+| Naukri Code360 | Two cookies copied from your browser |
 
-The provider interface, response models and error conventions should be agreed jointly before parallel scraper implementation.
+A platform is on when its setting is filled in and off when it is blank. GitHub is used for storage (a public Gist), not as a stats source, and needs `GITHUB_TOKEN`.
+
+HackerRank is not supported yet: a `HACKERRANK_USERNAME` setting is recognised by the backend, but it has no effect and no scraper exists.
+
+Per-platform setup is in the [documentation](https://sinster23.github.io/unisolve-monorepo).

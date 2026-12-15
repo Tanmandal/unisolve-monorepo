@@ -14,7 +14,8 @@ You do not need to be a developer to set it up. These docs walk through every st
 
 - One place for your solved problems, submissions, streaks and contest ratings across platforms.
 - A dashboard for all platforms combined, plus a tab for each platform.
-- Your data stays with you. You host it, and you choose which platforms to connect.
+- You run it yourself and choose which platforms to connect. Your stats are saved in a **public** GitHub Gist on your own account, so read [Privacy and FAQ]({% link privacy-and-faq.md %}) before you start.
+- Light and dark modes, plus colour themes you can switch from the dashboard.
 
 ## Where to start
 
@@ -23,4 +24,5 @@ You do not need to be a developer to set it up. These docs walk through every st
 3. [**Using the dashboard**]({% link dashboard.md %}): what each number and chart means.
 4. [**Profile setup**]({% link profile.md %}): set your name, picture and links.
 5. [**Hosting**]({% link hosting.md %}): run UniSolve on a server.
-6. [**Troubleshooting**]({% link troubleshooting.md %}): fixes for common problems.
+6. [**Troubleshooting**]({% link troubleshooting.md %}): fixes for common problems. You can search it for the error you see.
+7. [**Privacy and FAQ**]({% link privacy-and-faq.md %}): what is public, what your passwords are used for, and common questions.

@@ -10,9 +10,22 @@ This page explains what you see on the dashboard and what each number means.
 1. TOC
 {:toc}
 
+## Profile header
+
+The top of the page shows your picture, name, headline and links. They come from `profile.json` and your `.env`. See [Profile setup]({% link profile.md %}) to change them.
+
+Beside your details are up to two small tiles:
+
+- **Platforms connected**, for example "3 Platforms Connected". It is worked out for you.
+- **Joined**, for example "Joined 2024" with "2+ years" under it. It appears only when you set `joined_year`.
+
+A tile for something you have not set is simply left out.
+
 ## Tabs
 
 The dashboard has one **Unified** tab that combines every platform you connected, and one tab for each platform with only that platform's numbers.
+
+Next to the tabs, **Open profile Gist** opens the public Gist where your stats are saved. Each platform tab also has a **Raw snapshot** link that opens that platform's saved data. See [what is in the Gist]({% link privacy-and-faq.md %}#what-is-in-the-gist).
 
 Switching tabs is instant. The data is loaded once when the dashboard opens, and switching only changes what is shown.
 
@@ -32,12 +45,18 @@ This button does not always collect everything again. UniSolve only collects fre
 
 If a platform has never been collected, you will see a **Collect snapshot** button instead. Press it to collect the data for the first time.
 
+UniSolve never collects on a schedule. It collects only when someone opens the dashboard or presses one of these buttons, and only if the saved data is old enough. See [How often are my stats updated?]({% link privacy-and-faq.md %}#how-often-are-my-stats-updated)
+
+If the check fails, a message says "The update check failed" and your saved numbers stay on screen. See [Troubleshooting]({% link troubleshooting.md %}), where you can search for the message.
+
 ### Notices
 
 Sometimes a yellow box appears above the numbers.
 
 - **Partial data:** some sections could not be collected, for example because a platform refused too many requests. What was collected is still shown.
 - **Collection notes:** the data is complete, but the collection left a remark, such as "0 newly solved problems since ...".
+
+Neither one is an error. If you want to know why a section is missing or what a note means, see [Troubleshooting]({% link troubleshooting.md %}).
 
 ## The main numbers
 
@@ -66,6 +85,9 @@ A tile is left out when a platform gives no data to work it out from, rather tha
 
 - **Counts are added across platforms.** A problem you solved on two sites counts twice in Problems Conquered.
 - **Streaks and Grind Days use all your active days together.** A day on which you submitted on two sites counts once.
+
+{: .tip }
+If a number does not match what a platform's own website shows, see [Why do my numbers differ from the website?]({% link privacy-and-faq.md %}#why-do-my-numbers-differ-from-the-website)
 
 ## Arena (contests)
 
@@ -116,3 +138,21 @@ The calendar shows one bubble for each day you were active.
 - **Pass-rate tint:** each bubble is one color, shaded by how many submissions passed.
 
 A line under the calendar tells you if the pass/fail split is only known for recent days. Older days then show volume only.
+
+## Themes and dark mode
+
+Two controls sit in the top-right corner of the page. They change only how the dashboard looks, never your numbers.
+
+- **Dark mode switch:** a sun and moon switch that flips between light and dark. On your first visit it follows your device's light or dark setting.
+- **Themes:** opens a small panel called "Pick a vibe" with seven colour themes: Lavender Haze (the default), Bubblegum Pop, Peach Fizz, Lemon Drop, Matcha Latte, Sea Glass and Cotton Sky. Press one to apply it straight away.
+
+The theme and the light or dark mode are separate choices, so you can combine any theme with either mode.
+
+### Make your own colour
+
+Choose **Custom** in the Themes panel, then slide to pick a base colour. The page previews it as you move. Nothing is kept until you press **Confirm**, and **Cancel** (or Escape) puts back the theme you had before.
+
+Your colour is saved in your browser and is still applied when you come back. Picking a built-in theme does not delete it: press **Custom** again to bring it back.
+
+{: .note }
+Your theme, mode and custom colour are remembered by the browser you use, not by UniSolve or in your Gist. A different browser or device starts from the default again. See [Privacy and FAQ]({% link privacy-and-faq.md %}).

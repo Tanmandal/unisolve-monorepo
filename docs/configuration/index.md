@@ -47,7 +47,7 @@ GITHUB_TOKEN=ghp_abc123...
 | [Naukri Code360]({% link configuration/code360.md %}) | Two cookies copied from your browser | Harder |
 
 {: .note }
-HackerRank is not supported yet. Its setting exists in `.env`, but filling it in will not add anything to the dashboard for now.
+HackerRank is not supported yet. The backend recognises a `HACKERRANK_USERNAME` setting, but it is not in `.env.example`, and setting it has no effect: nothing is collected and no tab appears.
 
 A platform is **on** when you fill in its setting, and **off** when it is blank. You can connect all of them or just one.
 
@@ -57,4 +57,4 @@ On the **Unified** tab, the dashboard adds up numbers across all the platforms y
 
 Each platform also has its own tab with only its numbers.
 
-Each platform has its own page in this section. Start with [Storage]({% link configuration/storage.md %}), then connect the platforms you use.
+Each platform has its own page in this section. Start with [Storage]({% link configuration/storage.md %}), then connect the platforms you use. If something goes wrong, see [Troubleshooting]({% link troubleshooting.md %}). To see what is saved and shared, see [Privacy and FAQ]({% link privacy-and-faq.md %}).
