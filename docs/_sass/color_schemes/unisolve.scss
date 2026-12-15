@@ -1,0 +1,21 @@
+// UniSolve colour scheme for just-the-docs.
+// Values come from the app's own tokens (apps/frontend/app/globals.css and the
+// default Lavender Haze theme): ink text, lavender lines, a lavender primary.
+
+$body-background-color: #ffffff;
+$body-text-color: #1d1a4a;
+$body-heading-color: #1d1a4a;
+$sidebar-color: #f4f3fc;
+$border-color: #dcdaf0;
+
+// The pastel primary (#8f8df7) is too light for text on white, so links use
+// the darker "pri-text" shade, the same way the app does.
+$link-color: #5a56aa;
+$btn-primary-color: #8f8df7;
+$base-button-color: #f4f3fc;
+
+$nav-child-link-color: #1d1a4a;
+$search-background-color: #ffffff;
+$table-background-color: #ffffff;
+$code-background-color: #f4f3fc;
+$feedback-color: #f4f3fc;

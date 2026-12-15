@@ -41,7 +41,7 @@ NeetCode authenticates API requests with a Firebase ID token minted from a long-
   console.log(`expires (access token): ${new Date(entry.value.stsTokenManager.expirationTime).toLocaleString()}`);
   try {
     await navigator.clipboard.writeText(line);
-    console.log("✅ Copied! Just paste it into D:\\unisolve-monorepo\\.env");
+    console.log("✅ Copied! Paste it into the .env file in your UniSolve folder.");
   } catch {
     console.log("Select and copy the green line above into .env");
   }

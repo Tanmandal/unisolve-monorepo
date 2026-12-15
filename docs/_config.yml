@@ -12,7 +12,20 @@ plugins:
 
 search_enabled: true
 heading_anchors: true
-color_scheme: light
+color_scheme: unisolve
+
+# Callouts: {: .note }, {: .tip } and {: .warning } used across the pages.
+# Colours here are only the theme's base; docs/_sass/custom/custom.scss restyles them.
+callouts:
+  note:
+    title: Note
+    color: blue
+  tip:
+    title: Tip
+    color: green
+  warning:
+    title: Warning
+    color: yellow
 
 aux_links:
   "View on GitHub":

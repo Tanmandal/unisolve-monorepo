@@ -1,0 +1,289 @@
+// UniSolve docs: the dashboard's look, applied to just-the-docs.
+//
+// The recipe is the one the app uses for every surface (apps/frontend/app/globals.css):
+// a thick ink border, a 15px radius and a hard offset lavender shadow, with a little
+// "pop" when you hover or press. The values below are copied from the app's tokens.
+
+:root {
+  --us-ink: #1d1a4a;
+  --us-mute: #8580b0;
+  --us-line: #dcdaf0;
+  --us-chip: #f4f3fc;
+  --us-card: #ffffff;
+  --us-pri: #8f8df7;
+  --us-pri-text: #5a56aa;
+  --us-acc: #ff5fa8;
+  --us-soft: #b8b3ff;
+  --us-easy: #2bb8a3;
+  --us-medium: #f2a93b;
+
+  --us-bw: 3.2px;
+  --us-r: 15px;
+  --us-sh-sm: 4px 5px 0 var(--us-soft);
+  --us-sh: 6px 7px 0 var(--us-soft);
+  --us-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+
+  --us-heading: "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --us-body: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+// ---- Type -------------------------------------------------------------------------
+
+body {
+  font-family: var(--us-body);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.site-title {
+  font-family: var(--us-heading);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--us-heading);
+  font-weight: 800;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--us-acc);
+  outline-offset: 3px;
+}
+
+// ---- Sidebar and search -----------------------------------------------------------
+
+@media (min-width: 50rem) {
+  .side-bar {
+    border-right: var(--us-bw) solid var(--us-ink);
+  }
+}
+
+.nav-list .nav-list-link.active {
+  color: var(--us-ink);
+  font-weight: 800;
+}
+
+.search-input-wrap {
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  box-shadow: var(--us-sh-sm);
+}
+
+.search-input {
+  background: transparent;
+}
+
+// ---- Code, tables and the table of contents ---------------------------------------
+
+div.highlighter-rouge,
+div.listingblock > div.content,
+figure.highlight {
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-chip);
+  box-shadow: var(--us-sh-sm);
+  margin-right: 6px;
+}
+
+.table-wrapper {
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-card);
+  box-shadow: var(--us-sh-sm);
+  margin-right: 6px;
+}
+
+th {
+  background: var(--us-chip);
+  color: var(--us-ink);
+  font-family: var(--us-heading);
+  font-weight: 800;
+}
+
+#markdown-toc {
+  padding: 14px 18px 14px 38px;
+  border: 2px solid var(--us-line);
+  border-radius: var(--us-r);
+  background: var(--us-chip);
+}
+
+// ---- Callouts ---------------------------------------------------------------------
+// Needs the `callouts:` block in _config.yml. Each kind gets its own shadow colour:
+// note = lavender, tip = teal (the app's "easy" colour), warning = amber.
+
+.note,
+.tip,
+.warning {
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  color: var(--us-ink);
+  margin-right: 6px;
+}
+
+.note {
+  background: var(--us-chip);
+  box-shadow: var(--us-sh-sm);
+}
+
+.tip {
+  background: #e3f8f2;
+  box-shadow: 4px 5px 0 var(--us-easy);
+}
+
+.warning {
+  background: #fff7e8;
+  box-shadow: 4px 5px 0 var(--us-medium);
+}
+
+.note-title,
+.tip-title,
+.warning-title {
+  color: var(--us-ink);
+  font-family: var(--us-heading);
+  font-style: italic;
+  font-weight: 800;
+}
+
+// ---- Buttons ----------------------------------------------------------------------
+// The same look as the dashboard's link buttons (`.sk-link`).
+
+.btn {
+  padding: 8px 16px;
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-card);
+  background-image: none;
+  color: var(--us-ink);
+  box-shadow: var(--us-sh-sm);
+  font-family: var(--us-heading);
+  font-style: italic;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.18s var(--us-pop), box-shadow 0.18s var(--us-pop);
+}
+
+.btn-primary {
+  background: var(--us-pri);
+  background-image: none;
+}
+
+.btn:hover,
+.btn.zeroclipboard-is-hover {
+  background-color: var(--us-chip);
+  color: var(--us-ink);
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 7px 0 var(--us-soft);
+}
+
+.btn-primary:hover {
+  background-color: var(--us-pri);
+}
+
+.btn:active,
+.btn.zeroclipboard-is-active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--us-soft);
+}
+
+// ---- Landing page (docs/index.md) -------------------------------------------------
+
+.us-eyebrow {
+  margin: 0 0 8px;
+  color: var(--us-mute);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.us-hero h1 {
+  margin-top: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+.us-lede {
+  max-width: 38rem;
+  font-size: 1.15rem;
+  color: var(--us-ink);
+}
+
+.us-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.us-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 22px;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.us-card {
+  padding: 18px 18px 16px;
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-card);
+  box-shadow: var(--us-sh-sm);
+  transition: transform 0.18s var(--us-pop), box-shadow 0.18s var(--us-pop);
+
+  &:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 5px 7px 0 var(--us-soft);
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+// ---- Troubleshooting search box (docs/assets/js/troubleshooting-search.js) --------
+// `#ts-search` raises the specificity above the small stylesheet the script injects.
+
+#ts-search .ts-label {
+  font-family: var(--us-heading);
+  font-weight: 800;
+}
+
+#ts-search .ts-input {
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-card);
+  box-shadow: var(--us-sh-sm);
+}
+
+#ts-search .ts-input:focus {
+  border-color: var(--us-ink);
+  outline: 2.5px solid var(--us-acc);
+  outline-offset: 3px;
+}
+
+// ---- Motion -----------------------------------------------------------------------
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .us-card {
+    transition: none;
+  }
+
+  .btn:hover,
+  .btn:active,
+  .us-card:hover {
+    transform: none;
+  }
+}
