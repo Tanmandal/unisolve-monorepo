@@ -389,17 +389,271 @@ th {
   padding-left: 22px;
 }
 
+// ---- Scrollbars and the copy button -------------------------------------------------
+
+// Slim lavender scrollbars instead of the browser's default arrows-and-track.
+html,
+.side-bar,
+.us-otp,
+div.highlighter-rouge pre,
+.table-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: var(--us-soft) transparent;
+}
+
+// Older Safari ignores the two properties above.
+.side-bar::-webkit-scrollbar,
+.us-otp::-webkit-scrollbar {
+  width: 8px;
+}
+
+.side-bar::-webkit-scrollbar-track,
+.us-otp::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.side-bar::-webkit-scrollbar-thumb,
+.us-otp::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--us-soft);
+}
+
+.side-bar::-webkit-scrollbar-button,
+.us-otp::-webkit-scrollbar-button {
+  display: none;
+}
+
+// Clicking "copy" focuses the button, and the theme draws a boxed outline around it.
+// The icon already switches to a tick for a few seconds, so the box is not needed.
+div.highlighter-rouge > button,
+div.listingblock > div.content > button,
+figure.highlight > button {
+  &:focus,
+  &:focus-visible,
+  &:active {
+    outline: none;
+    box-shadow: none;
+  }
+
+  // Keyboard users still get a cue: a soft fill instead of an outline.
+  &:focus-visible {
+    border-radius: 8px;
+    background: var(--us-line);
+  }
+}
+
+// ---- Search popup (docs/assets/js/search-popup.js) ----------------------------------
+// The theme's own search box is moved into `.us-sm-panel`. While it is in there the
+// theme's "full-screen search" rules (`.search-active ...`) are switched off below.
+
+.us-search-slot {
+  display: flex;
+  min-width: 0;
+  padding: 8px 16px;
+  align-items: center;
+  flex: 1 1 auto;
+
+  @media (min-width: 50rem) {
+    padding: 0 1.5rem;
+  }
+}
+
+.us-search-trigger {
+  display: flex;
+  width: 100%;
+  max-width: 20rem;
+  height: 2.5rem;
+  padding: 0 12px;
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-card);
+  box-shadow: var(--us-sh-sm);
+  color: var(--us-mute);
+  font-family: var(--us-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.18s var(--us-pop), box-shadow 0.18s var(--us-pop);
+
+  &:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 5px 7px 0 var(--us-soft);
+  }
+
+  &:active {
+    transform: translate(2px, 3px);
+    box-shadow: 1px 1px 0 var(--us-soft);
+  }
+
+  .us-st-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--us-pri-text);
+    flex-shrink: 0;
+  }
+
+  .us-st-text {
+    overflow: hidden;
+    flex: 1 1 auto;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.us-search-trigger kbd,
+.us-sm-foot kbd {
+  padding: 1px 6px;
+  border: 2px solid var(--us-line);
+  border-radius: 7px;
+  background: var(--us-chip);
+  color: var(--us-mute);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.us-sm {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+}
+
+html.us-search-open {
+  overflow: hidden;
+
+  .us-sm {
+    display: block;
+  }
+}
+
+.us-sm-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(29, 26, 74, 0.4);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.us-sm-panel {
+  position: relative;
+  width: min(42rem, calc(100% - 2rem));
+  margin: 12vh auto 0;
+  overflow: hidden;
+  border: var(--us-bw) solid var(--us-ink);
+  border-radius: var(--us-r);
+  background: var(--us-card);
+  box-shadow: var(--us-sh);
+  overscroll-behavior: contain;
+
+  .search {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0;
+    background: transparent;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 3.5rem !important;
+    overflow: visible;
+    border: 0;
+    border-bottom: 2px solid var(--us-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .search-input {
+    padding: 0 16px 0 3rem;
+    background: transparent;
+    color: var(--us-ink);
+    font-family: var(--us-body);
+    font-size: 1.05rem;
+    font-weight: 600;
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .search-label {
+    padding-left: 1.1rem;
+  }
+
+  .search-label .search-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--us-pri-text);
+  }
+
+  .search-results {
+    position: static;
+    width: 100% !important;
+    max-height: min(52vh, 26rem) !important;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overscroll-behavior: contain;
+  }
+}
+
+.us-sm-foot {
+  display: flex;
+  padding: 9px 16px;
+  border-top: 2px solid var(--us-line);
+  background: var(--us-chip);
+  color: var(--us-mute);
+  font-size: 0.78rem;
+  font-weight: 600;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+
+  kbd {
+    margin-right: 3px;
+  }
+}
+
+// While the popup is open, undo what the theme does to the page when you type.
+.search-overlay {
+  display: none !important;
+}
+
+html.search-active {
+  .main {
+    position: static;
+    right: auto;
+    left: auto;
+  }
+
+  .main-header {
+    padding-top: 0;
+  }
+}
+
 // ---- Motion -----------------------------------------------------------------------
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .us-card {
+  .us-card,
+  .us-search-trigger {
     transition: none;
   }
 
   .btn:hover,
   .btn:active,
-  .us-card:hover {
+  .us-card:hover,
+  .us-search-trigger:hover,
+  .us-search-trigger:active {
     transform: none;
   }
 }
