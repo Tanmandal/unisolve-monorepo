@@ -2349,6 +2349,17 @@ async def test_fetch_all_without_username_or_credentials_is_a_configuration_erro
         raise AssertionError("missing handle and credentials did not raise")
 
 
+async def test_fetch_all_username_only_without_credentials_is_a_configuration_error():
+    scraper = scraper_for(FakeLeetCodeClient(), credentials=False, username="tester")
+    try:
+        async with scraper:
+            await scraper.fetch_all()
+    except ConfigurationError as exc:
+        assert "LEETCODE_USERNAME" in str(exc) and "LEETCODE_SESSION" in str(exc)
+    else:
+        raise AssertionError("username-only run without credentials did not raise")
+
+
 async def test_fetch_all_auto_detection_fails_when_the_session_is_dead():
     # Cookies are configured but signed out: the handle cannot be detected, and the
     # authentication error (not a configuration error) must surface.

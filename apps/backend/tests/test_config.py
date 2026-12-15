@@ -83,6 +83,12 @@ def test_leetcode_configured_by_username_and_password():
     assert s.is_platform_configured("leetcode") is True
 
 
+def test_leetcode_username_alone_is_not_configured():
+    s = Settings(github_token=SecretStr("t"), leetcode_username="u", _env_file=None)
+    assert s.has_leetcode_credentials is False
+    assert s.is_platform_configured("leetcode") is False
+
+
 def test_leetcode_password_alone_is_not_configured():
     s = Settings(github_token=SecretStr("t"), leetcode_password=SecretStr("p"), _env_file=None)
     assert s.has_leetcode_credentials is False

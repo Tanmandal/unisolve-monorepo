@@ -44,9 +44,9 @@ GITHUB_USERNAME=your-github-username
 
 You have two options.
 
-**Automatic (simplest).** Do nothing. The first time UniSolve saves stats, it looks for a Gist it created before and makes a new one if it finds none.
+**Automatic (recommended).** Do nothing. The first time UniSolve saves stats, it looks for a Gist it created before and makes a new one if it finds none.
 
-**Manual, then pin it (recommended).** Create the Gist yourself and tell UniSolve which one to use. This avoids any chance of it making a second Gist by mistake.
+**Manual, then pin it.** Create the Gist yourself and tell UniSolve which one to use. This avoids any chance of it making a second Gist by mistake.
 
 1. Activate the Python environment, as in Step 3 of [Getting started]({{ site.baseurl }}{% link getting-started.md %}).
 2. Run:

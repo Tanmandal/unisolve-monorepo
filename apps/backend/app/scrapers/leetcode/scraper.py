@@ -962,15 +962,14 @@ class LeetCodeScraper:
         session-scoped (it has no username argument), so the session owner is the
         only handle the authenticated data can ever belong to — deriving the handle
         from it means the handle and the session can never disagree."""
-        username = (username or self._settings.leetcode_username or "").strip() or None
-        if (not username or "@" in username) and self._settings.has_leetcode_credentials:
-            username = await self._session_username()
-        if not username:
+        if not self._settings.has_leetcode_credentials:
             raise ConfigurationError(
-                "No LeetCode username available: set LEETCODE_USERNAME (with optional "
-                "LEETCODE_PASSWORD), or configure LEETCODE_SESSION and LEETCODE_CSRF_TOKEN "
-                "so the session owner can be detected."
+                "LeetCode credentials are required: set LEETCODE_USERNAME and "
+                "LEETCODE_PASSWORD, or LEETCODE_SESSION and LEETCODE_CSRF_TOKEN."
             )
+        username = (username or self._settings.leetcode_username or "").strip() or None
+        if not username or "@" in username:
+            username = await self._session_username()
 
         meta = FetchMetadata()
 
@@ -997,16 +996,6 @@ class LeetCodeScraper:
             Returns the normalized problems (an empty list on a tolerated failure).
             `strict` aborts on any failure; used when merging into a stored snapshot.
             """
-            if not self._settings.has_leetcode_credentials:
-                meta.auth_status = AuthStatus.NOT_CONFIGURED
-                meta.warnings.append(
-                    "No LeetCode credentials configured: solved_problems is empty, not complete."
-                )
-                if strict:
-                    raise ConfigurationError(
-                        "LeetCode credentials not configured; incremental refresh aborted."
-                    )
-                return []
             try:
                 fetched = await self.fetch_solved_problems(canonical, marker, fail_fast=strict)
             except SessionOwnerMismatchError:
@@ -1055,16 +1044,6 @@ class LeetCodeScraper:
             Returns the normalized submissions (an empty list on a tolerated failure).
             `strict` aborts on any failure; used when merging into a stored snapshot.
             """
-            if not self._settings.has_leetcode_credentials:
-                meta.warnings.append(
-                    "No LeetCode credentials configured: the submission history is empty, not complete."
-                )
-                meta.failed_sections.append("recent_submissions")
-                if strict:
-                    raise ConfigurationError(
-                        "LeetCode credentials not configured; incremental refresh aborted."
-                    )
-                return []
             try:
                 fetched = await self.fetch_submissions(marker, want=want, fail_fast=strict)
             except LeetCodeError as exc:

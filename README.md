@@ -85,12 +85,6 @@ The backend API has a Bruno collection with smoke and contract tests. See
 [bruno/README.md](bruno/README.md) for setup, environments and the
 `bru run bruno --env Local` command.
 
-## Platform credentials
-
-Copy `.env.example` to `.env` at the repository root and configure the platforms you use.
-
-- **NeetCode (`NEETCODE_REFRESH_TOKEN`):** Log in to `neetcode.io` in your browser, open Developer Tools (`F12`), and copy-paste the console snippet from [docs/neetcode-token.md](docs/neetcode-token.md) into the browser console to extract and copy your refresh token.
-
 ## Hosting
 
 The intended production model is one FastAPI application serving the frontend and API. Hosts that support Python/FastAPI can run this as one application. Vercel also documents FastAPI deployments and static frontend support; its function runtime, build configuration, duration and bundle limits must be tested and documented separately before claiming full compatibility.
@@ -106,7 +100,7 @@ Docker support may be added as an optional deployment path. It is not needed for
 | LeetCode | Username. A password or browser cookies give the full solved history. |
 | GeeksforGeeks | Username and password |
 | CSES | Username and password |
-| NeetCode | A refresh token copied from your browser (see above) |
+| NeetCode | A refresh token copied from your browser |
 | Naukri Code360 | Two cookies copied from your browser |
 
 A platform is on when its setting is filled in and off when it is blank. GitHub is used for storage (a public Gist), not as a stats source, and needs `GITHUB_TOKEN`.

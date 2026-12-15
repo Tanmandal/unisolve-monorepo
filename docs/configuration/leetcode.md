@@ -6,35 +6,12 @@ nav_order: 6
 
 # LeetCode
 
-LeetCode works in two levels. A username alone gives you a basic profile. Adding a password, or browser cookies, unlocks your full solved-problem list and submission history.
+LeetCode requires either a username and password, or browser cookies, to collect your profile, solved-problem list, and submission history.
 
 1. TOC
 {:toc}
 
-## What each level gives you
-
-| | Username only | With a password or cookies |
-|---|---|---|
-| Profile totals (easy, medium, hard solved) | Yes | Yes |
-| Contest rating and contest history | Yes | Yes |
-| Activity calendar | Yes | Yes |
-| Full list of solved problems | No | Yes |
-| Full submission history | No | Yes |
-
-{: .note }
-Without a password or cookies, the dashboard still shows your totals and contest rating. The detailed pieces that depend on your problem list and submissions will be empty.
-
-## Level 1: Username only
-
-In `.env`:
-
-```
-LEETCODE_USERNAME=your_username
-```
-
-Your username is in your profile address. For `leetcode.com/u/example_user`, it is `example_user`.
-
-## Level 2: Full history
+## Set it up
 
 Pick **one** of the two ways below.
 
@@ -103,7 +80,7 @@ These are commented out in `.env.example`. Remove the `#` to use them.
 
 | What you see | What to do |
 |--------------|------------|
-| Totals show but the solved list is empty | You only set a username. Add a password or cookies (Level 2). |
+| No LeetCode data | Set both `LEETCODE_USERNAME` and `LEETCODE_PASSWORD`, or both `LEETCODE_SESSION` and `LEETCODE_CSRF_TOKEN`. |
 | "LeetCode reports the configured session is not signed in" or "LeetCode rejected login" | The password is wrong, or the cookies expired. Check the password, or copy new cookies. |
 | "The configured session belongs to ..., not ..." | `LEETCODE_USERNAME` is a different account from the password or cookies. Make them the same account. |
 | "LeetCode user '...' was not found." | The username is misspelled. Check your profile address. |
