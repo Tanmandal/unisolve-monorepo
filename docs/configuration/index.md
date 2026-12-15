@@ -38,11 +38,11 @@ GITHUB_TOKEN=ghp_abc123...
 
 | Platform | What you need | Difficulty |
 |----------|---------------|------------|
-| Codeforces | Username | Easy |
-| CodeChef | Username | Easy |
+| [Codeforces]({% link configuration/codeforces.md %}) | Username | Easy |
+| [CodeChef]({% link configuration/codechef.md %}) | Username | Easy |
 | LeetCode | Username. A password or browser cookies give you the full history. | Medium |
-| GeeksforGeeks | Username and password | Easy |
-| CSES | Username and password | Easy |
+| [GeeksforGeeks]({% link configuration/geeksforgeeks.md %}) | Username and password | Easy |
+| [CSES]({% link configuration/cses.md %}) | Username and password | Easy |
 | NeetCode | A token copied from your browser | Harder |
 | Naukri Code360 | Two cookies copied from your browser | Harder |
 
