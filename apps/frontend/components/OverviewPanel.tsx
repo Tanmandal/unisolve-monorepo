@@ -26,13 +26,21 @@ interface OverviewPanelProps {
 
   /** Ask the backend to check every platform again. */
   onRefreshAll: () => void;
+
+  /** Open the full Submissions page. */
+  onOpenSubmissions?: () => void;
 }
 
 /**
  * The unified tab: every platform combined, calculated here from the snapshots that were
  * already loaded, so it needs no request of its own.
  */
-export default function OverviewPanel({ platforms, states, onRefreshAll }: OverviewPanelProps) {
+export default function OverviewPanel({
+  platforms,
+  states,
+  onRefreshAll,
+  onOpenSubmissions,
+}: OverviewPanelProps) {
   const snapshots = Object.fromEntries(
     platforms.map((platform) => [platform, states[platform]?.snapshot ?? null]),
   );
@@ -208,7 +216,7 @@ export default function OverviewPanel({ platforms, states, onRefreshAll }: Overv
       </div>
 
       <div className="u-section">
-        <RecentActivity items={recent} />
+        <RecentActivity items={recent} onViewAll={onOpenSubmissions} />
       </div>
     </article>
   );

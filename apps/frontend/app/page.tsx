@@ -1,14 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SakugaTabsElement, SakugaToastElement } from "@/types/sakuga";
 import LoadingScreen from "@/components/LoadingScreen";
 import OverviewPanel from "@/components/OverviewPanel";
 import PlatformPanel from "@/components/PlatformPanel";
 import ProfileHeader from "@/components/ProfileHeader";
+import SubmissionsPage from "@/components/SubmissionsPage";
 import { useSakugaEvent } from "@/components/useSakugaEvent";
+import type { PlatformData } from "@/lib/types";
 import { UNIFIED_TAB } from "@/lib/unified-stats";
 import { useDashboardData } from "@/lib/use-dashboard-data";
+
+const SUBMISSIONS_HASH = "#submissions";
 
 export default function Home() {
   const {
@@ -38,6 +42,37 @@ export default function Home() {
   // attach its listener when the element actually appears.
   const [tabsEl, setTabsEl] = useState<SakugaTabsElement | null>(null);
   const toastRef = useRef<SakugaToastElement>(null);
+
+  // The Submissions page is a view inside this page (not a route), so it reuses the data
+  // already loaded. The #submissions hash keeps the browser's back button working.
+  const [view, setView] = useState<"dashboard" | "submissions">("dashboard");
+  useEffect(() => {
+    const sync = () =>
+      setView(window.location.hash === SUBMISSIONS_HASH ? "submissions" : "dashboard");
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const openSubmissions = useCallback(() => {
+    window.location.hash = SUBMISSIONS_HASH;
+    window.scrollTo(0, 0);
+  }, []);
+
+  const closeSubmissions = useCallback(() => {
+    // pushState does not fire hashchange, so switch the view directly.
+    window.history.pushState(null, "", window.location.pathname + window.location.search);
+    setView("dashboard");
+    window.scrollTo(0, 0);
+  }, []);
+
+  const loadedSnapshots = useMemo(
+    () =>
+      platforms
+        .map((platform) => states[platform]?.snapshot ?? null)
+        .filter((snapshot): snapshot is NonNullable<typeof snapshot> => snapshot !== null) as PlatformData[],
+    [platforms, states],
+  );
 
   const notify = useCallback((message: string) => {
     // `show` only exists once the Sakuga script has upgraded the element.
@@ -91,6 +126,8 @@ export default function Home() {
               <h2>No platforms configured</h2>
               <p>Add at least one platform username or credential in the backend configuration.</p>
             </section>
+          ) : view === "submissions" ? (
+            <SubmissionsPage snapshots={loadedSnapshots} onBack={closeSubmissions} />
           ) : (
             <>
               <nav className="platform-tabs" aria-label="Developer platforms">
@@ -126,6 +163,7 @@ export default function Home() {
                   onRefreshAll={() => {
                     void Promise.all(platforms.map((platform) => refresh(platform)));
                   }}
+                  onOpenSubmissions={openSubmissions}
                 />
               ) : (
                 <PlatformPanel

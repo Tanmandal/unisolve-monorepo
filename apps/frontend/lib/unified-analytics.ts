@@ -40,7 +40,7 @@ function titleCase(text: string): string {
   return text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
-function canonicalTopic(raw: string): string {
+export function canonicalTopic(raw: string): string {
   const key = raw.trim().toLowerCase();
   return TOPIC_ALIASES[key] ?? (raw === key ? titleCase(key) : raw.trim());
 }

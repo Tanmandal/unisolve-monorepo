@@ -68,7 +68,54 @@
   animation: pop 160ms var(--sk-pop);
 }
 
+/* Scrolls when the list is capped with maxVisible; also the option list inside a search panel. */
+.scroll {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list.scroll {
+  padding: 6px;
+}
+
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 14em;
+  margin: 0 0 6px;
+  padding: 4px 12px;
+  border: 2.4px solid var(--sk-ink);
+  border-radius: 999px;
+  background: var(--sk-card);
+  color: var(--sk-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.search::placeholder {
+  color: var(--sk-dim);
+}
+
+.search:focus-visible {
+  outline: 3px solid var(--sk-pri);
+  outline-offset: 1px;
+}
+
+.none {
+  padding: 6px 10px;
+  color: var(--sk-dim);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .option {
+  box-sizing: border-box;
+  min-height: 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;

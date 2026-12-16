@@ -2,16 +2,19 @@ import { formatAbsoluteTime, formatRelativeTime } from "@/lib/format";
 import type { RecentItem } from "@/lib/unified-analytics";
 
 /** Only plain web links become links; anything else is shown as text. */
-function isHttpUrl(url: string | null): url is string {
+export function isHttpUrl(url: string | null): url is string {
   return url !== null && /^https?:\/\//i.test(url);
 }
 
 export interface RecentActivityProps {
   items: RecentItem[];
+
+  /** When given, a button opens the full Submissions page. */
+  onViewAll?: () => void;
 }
 
 /** The newest submissions across all platforms. Renders nothing when there are none. */
-export function RecentActivity({ items }: RecentActivityProps) {
+export function RecentActivity({ items, onViewAll }: RecentActivityProps) {
   if (items.length === 0) return null;
 
   return (
@@ -19,6 +22,7 @@ export function RecentActivity({ items }: RecentActivityProps) {
       <div className="recent__header">
         <h2 id="recent-title">Recent Activity</h2>
         <span>latest submissions, all platforms</span>
+        {onViewAll ? <sakuga-button onClick={onViewAll}>View all submissions →</sakuga-button> : null}
       </div>
 
       <ul className="recent__list">
