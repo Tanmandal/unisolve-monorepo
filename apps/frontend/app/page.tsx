@@ -11,6 +11,7 @@ import { useSakugaEvent } from "@/components/useSakugaEvent";
 import type { PlatformData } from "@/lib/types";
 import { UNIFIED_TAB } from "@/lib/unified-stats";
 import { useDashboardData } from "@/lib/use-dashboard-data";
+import { useHorizontalScroll } from "@/lib/use-horizontal-scroll";
 
 const SUBMISSIONS_HASH = "#submissions";
 
@@ -42,6 +43,15 @@ export default function Home() {
   // attach its listener when the element actually appears.
   const [tabsEl, setTabsEl] = useState<SakugaTabsElement | null>(null);
   const toastRef = useRef<SakugaToastElement>(null);
+
+  const { edges: tabScrollEdges, scrollByDirection: scrollPlatformTabs } = useHorizontalScroll(
+    tabsEl,
+    {
+      customElementTag: "sakuga-tabs",
+      shadowSelector: ".tabs",
+      dependencyKey: platforms.join(","),
+    },
+  );
 
   // The Submissions page is a view inside this page (not a route), so it reuses the data
   // already loaded. The #submissions hash keeps the browser's back button working.
@@ -131,18 +141,52 @@ export default function Home() {
           ) : (
             <>
               <nav className="platform-tabs" aria-label="Developer platforms">
-                <sakuga-tabs
-                  ref={(el) => setTabsEl(el as SakugaTabsElement | null)}
-                  key={platforms.join(",")}
-                  label="Platforms"
+                <div
+                  className={`platform-tabs__scroller${
+                    tabScrollEdges.scrollable ? " platform-tabs__scroller--scrollable" : ""
+                  }${tabScrollEdges.left ? " platform-tabs__scroller--left" : ""}${
+                    tabScrollEdges.right ? " platform-tabs__scroller--right" : ""
+                  }`}
                 >
-                  <option value={UNIFIED_TAB}>Unified</option>
-                  {platforms.map((platform) => (
-                    <option key={platform} value={platform}>
-                      {platform}
-                    </option>
-                  ))}
-                </sakuga-tabs>
+                  <sakuga-tabs
+                    ref={(el) => setTabsEl(el as SakugaTabsElement | null)}
+                    key={platforms.join(",")}
+                    label="Platforms"
+                  >
+                    <option value={UNIFIED_TAB}>Unified</option>
+                    {platforms.map((platform) => (
+                      <option key={platform} value={platform}>
+                        {platform}
+                      </option>
+                    ))}
+                  </sakuga-tabs>
+
+                  {tabScrollEdges.left ? (
+                    <button
+                      type="button"
+                      className="platform-tabs__scroll-btn platform-tabs__scroll-btn--prev"
+                      aria-label="Scroll platforms left"
+                      onClick={() => scrollPlatformTabs(-1)}
+                    >
+                      <svg viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M7.5 2.5 4 6l3.5 3.5" />
+                      </svg>
+                    </button>
+                  ) : null}
+
+                  {tabScrollEdges.right ? (
+                    <button
+                      type="button"
+                      className="platform-tabs__scroll-btn platform-tabs__scroll-btn--next"
+                      aria-label="Scroll platforms right"
+                      onClick={() => scrollPlatformTabs(1)}
+                    >
+                      <svg viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M4.5 2.5 8 6l-3.5 3.5" />
+                      </svg>
+                    </button>
+                  ) : null}
+                </div>
 
                 {profile?.gist_url ? (
                   <a

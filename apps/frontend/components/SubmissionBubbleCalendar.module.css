@@ -66,7 +66,7 @@
   color: #ffffff;
 }
 
-/* "Show" dropdown label; the dropdown itself is ThemedSelect. */
+/* "Show" and mobile "Year" dropdown labels; the dropdown itself is ThemedSelect. */
 .filter {
   display: inline-flex;
   align-items: center;
@@ -74,6 +74,129 @@
   color: var(--mute);
   font-size: 12px;
   font-weight: 700;
+}
+
+/* Mobile uses the Year dropdown; desktop keeps the one-row year pills below. */
+.yearSelect {
+  display: none;
+}
+
+.yearScroller {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.yearTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.yearTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.yearTrack .chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+.yearScrollerScrollable .yearTrack {
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pri-text) var(--chip);
+}
+
+.yearScrollerScrollable .yearTrack::-webkit-scrollbar {
+  display: block;
+  height: 5px;
+}
+
+.yearScrollerScrollable .yearTrack::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--chip);
+}
+
+.yearScrollerScrollable .yearTrack::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--pri-text);
+}
+
+.yearScrollerLeft::before,
+.yearScrollerRight::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  z-index: 2;
+  width: 34px;
+  pointer-events: none;
+}
+
+.yearScrollerLeft::before {
+  left: 0;
+  background: linear-gradient(to right, var(--sk-card) 32%, transparent);
+}
+
+.yearScrollerRight::after {
+  right: 0;
+  background: linear-gradient(to left, var(--sk-card) 32%, transparent);
+}
+
+.yearScrollBtn {
+  position: absolute;
+  top: calc(50% - 4px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2.4px solid var(--sk-ink);
+  border-radius: 999px;
+  background: var(--sk-card);
+  color: var(--sk-ink);
+  box-shadow: 2px 2px 0 var(--sk-soft);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: transform 0.16s var(--sk-pop), box-shadow 0.16s var(--sk-pop);
+}
+
+.yearScrollBtn:hover {
+  transform: translateY(calc(-50% - 1px));
+  box-shadow: 3px 3px 0 var(--sk-soft);
+}
+
+.yearScrollBtn:active {
+  transform: translateY(calc(-50% + 1px));
+  box-shadow: 1px 1px 0 var(--sk-soft);
+}
+
+.yearScrollBtn:focus-visible {
+  outline: 3px solid var(--sk-pri);
+  outline-offset: 2px;
+}
+
+.yearScrollBtn svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.yearScrollPrev {
+  left: 0;
+}
+
+.yearScrollNext {
+  right: 0;
 }
 
 .scroll {
@@ -200,7 +323,51 @@
   }
 }
 
+@media (max-width: 560px) {
+  .panel {
+    padding: 16px 14px 18px;
+    gap: 12px;
+  }
+
+  .controls {
+    gap: 10px;
+  }
+
+  .filter {
+    width: 100%;
+  }
+
+  .filter > span {
+    flex: none;
+    min-width: 3.2em;
+  }
+
+  .yearSelect {
+    display: inline-flex;
+  }
+
+  .yearScroller {
+    display: none;
+  }
+
+  .chip {
+    padding: 6px 12px;
+  }
+
+  .scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .legend {
+    gap: 8px 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .yearScrollBtn {
+    transition: none;
+  }
+
   .ripple {
     animation: none;
     opacity: 0.55;
