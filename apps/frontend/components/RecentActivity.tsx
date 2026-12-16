@@ -22,7 +22,11 @@ export function RecentActivity({ items, onViewAll }: RecentActivityProps) {
       <div className="recent__header">
         <h2 id="recent-title">Recent Activity</h2>
         <span>latest submissions, all platforms</span>
-        {onViewAll ? <sakuga-button onClick={onViewAll}>View all submissions →</sakuga-button> : null}
+        {onViewAll ? (
+          <sakuga-button className="compact-button" onClick={onViewAll}>
+            View all submissions →
+          </sakuga-button>
+        ) : null}
       </div>
 
       <ul className="recent__list">

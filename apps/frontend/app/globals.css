@@ -224,8 +224,9 @@ h2 {
   margin-top: 6px;
 }
 
-/* A compact size for the button inside the refresh bar. */
-.refresh-bar__button::part(button) {
+/* A compact size for action buttons (refresh bar, view all, back, show more). */
+.refresh-bar__button::part(button),
+.compact-button::part(button) {
   padding: 9px 20px;
   font-size: 15px;
 }
@@ -1105,11 +1106,11 @@ a.dashboard-header__username:hover {
 }
 
 .recent-row__status--ok {
-  background: var(--ok-bg);
+  background: color-mix(in srgb, var(--ok) 30%, var(--sk-card));
 }
 
 .recent-row__status--fail {
-  background: var(--err-bg);
+  background: color-mix(in srgb, #ef4444 28%, var(--sk-card));
 }
 
 /* --- Difficulty breakdown ------------------------------------------------ */
@@ -1156,6 +1157,15 @@ a.dashboard-header__username:hover {
   color: var(--mute);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+
+.recent__header {
+  align-items: center;
+}
+
+.recent__header h2 {
+  font-size: 24px;
+  line-height: 1.1;
 }
 
 /* Same bar as <sakuga-progress>: ink outline, pill shape, flat fills with ink dividers. */
