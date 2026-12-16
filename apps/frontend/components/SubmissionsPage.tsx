@@ -111,7 +111,9 @@ export default function SubmissionsPage({ snapshots, onBack }: SubmissionsPagePr
     <article className={`platform-panel ${styles.page}`}>
       <div className={styles.top}>
         <h2>Submissions</h2>
-        <sakuga-button onClick={onBack}>← Back to dashboard</sakuga-button>
+        <sakuga-button className="compact-button" onClick={onBack}>
+          ← Back to dashboard
+        </sakuga-button>
       </div>
 
       <div className={styles.filters}>
@@ -194,7 +196,10 @@ export default function SubmissionsPage({ snapshots, onBack }: SubmissionsPagePr
       ) : (
         <ul className="recent__list">
           {visible.map((row) => (
-            <li key={row.id} className="recent-row">
+            <li
+              key={row.id}
+              className={`recent-row ${styles.row} ${row.accepted ? styles.rowOk : styles.rowFail}`}
+            >
               <span className="recent-row__badge" aria-hidden="true">
                 {row.platform.charAt(0).toUpperCase()}
               </span>
@@ -243,7 +248,7 @@ export default function SubmissionsPage({ snapshots, onBack }: SubmissionsPagePr
 
       {filtered.length > shown ? (
         <div className={styles.more}>
-          <sakuga-button onClick={() => setShown((count) => count + PAGE_SIZE)}>
+          <sakuga-button className="compact-button" onClick={() => setShown((count) => count + PAGE_SIZE)}>
             Show more ({filtered.length - shown} left)
           </sakuga-button>
         </div>

@@ -96,6 +96,20 @@
   justify-content: center;
 }
 
+li.row {
+  padding: 10px 12px;
+  border-bottom: 0;
+  border-radius: var(--sk-r);
+}
+
+.rowOk {
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+}
+
+.rowFail {
+  background: color-mix(in srgb, #ef4444 7%, transparent);
+}
+
 .empty {
   padding: 28px 12px;
   text-align: center;
