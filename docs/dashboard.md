@@ -112,7 +112,47 @@ Each platform gets a card showing its share of your total solved problems, with 
 
 ## Recent activity (Unified tab)
 
-A list of your eight newest submissions across all platforms.
+A list of your eight newest submissions across all platforms. When a platform gave a link for the problem, its title opens the problem in a new tab.
+
+Press **View all submissions →** in the header of this section to open the full [Submissions page](#submissions-page).
+
+## Submissions page
+
+The Submissions page lists every submission UniSolve has saved, from all your platforms, newest first. Open it with **View all submissions →** under Recent activity on the Unified tab. Press **← Back to dashboard** to return.
+
+It uses the data that was already loaded when the dashboard opened, so it opens instantly and makes no new request. The address ends in `#submissions`, so the browser's back button also takes you back.
+
+### Filters
+
+Pick a value in any of these dropdowns to narrow the list. When you use more than one, a submission must match all of them.
+
+| Filter | Choices |
+|--------|---------|
+| **Platform** | Any platform that has submissions |
+| **Result** | All results, **Accepted**, or **Not accepted** |
+| **Language** | Any language you used. Names are grouped by family, so "GNU C++17" and "C++ (g++ 9)" both count as C++. |
+| **Topic** | Any topic. The list shows a few at a time and has a **search box**: type part of a name, such as `dyn`, to find it without scrolling. |
+| **Difficulty** | **Easy**, **Medium**, **Hard** or **Unclassified** |
+
+Above the list, a line such as "12 of 340 submissions" shows how many match. **Clear filters** puts everything back.
+
+### Sorting
+
+**Sort by date** switches between **Newest first** and **Oldest first**.
+
+### Reading the list
+
+Each row shows the problem title, the platform, the language and when you submitted it. Hover over the time to see the exact date. Under it are a difficulty tag and up to three topic tags (**+2** means two more). On the right is the result: **Accepted**, or the platform's own wording for a failure, such as "Wrong Answer".
+
+**Click a problem title** to open that problem on its platform in a new tab. A title that is not a link means the platform gave no link for it.
+
+The list shows 50 submissions at a time. Press **Show more** to see the next 50.
+
+{: .note }
+The page shows the recent submissions each platform provides, not your whole history, so it can have fewer rows than the **Shots Fired** number.
+
+{: .note }
+Difficulty and topics come from your solved problems. A submission that cannot be matched to one, such as a failed attempt at a problem you never solved, shows as *Unclassified* and has no topics, so a Topic filter leaves it out. A platform that does not label difficulty also shows *Unclassified*. Submissions with no recorded time are left out of the page.
 
 ## Coding Activity calendar
 

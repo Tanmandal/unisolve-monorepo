@@ -103,7 +103,28 @@ Some platforms need more than a username, such as a password or a token. The [Co
 {: .note }
 UniSolve saves your stats in a **public** GitHub Gist on your own account. [Privacy and FAQ]({{ site.baseurl }}{% link privacy-and-faq.md %}) shows exactly what is stored and what never is.
 
-## Step 5: Add your profile details
+## Step 5: Point the dashboard at the backend
+
+While you try things out, the dashboard page and the stats-collecting part run as two separate programs (on ports 3000 and 8000). The dashboard needs one setting to find the other. It does **not** go in the `.env` from Step 4. It lives in its own small file inside `apps/frontend`, called `.env.local`.
+
+Copy the example file:
+
+**Windows:** `copy apps\frontend\.env.example apps\frontend\.env.local`
+
+**macOS / Linux:** `cp apps/frontend/.env.example apps/frontend/.env.local`
+
+You do not need to edit it. It already contains the address of the backend on your computer:
+
+```
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+```
+
+{: .warning }
+`.env.local` is not part of the download. Git ignores it on purpose, because it belongs to your own computer, so you have to create it yourself. If you skip this step, the dashboard opens but shows **Could not load your profile**, because it is looking for the backend at the wrong address.
+
+The file also holds a few optional settings, such as how long the browser keeps your stats. [Hosting]({{ site.baseurl }}{% link hosting.md %}#build-time-settings) lists them all.
+
+## Step 6: Add your profile details
 
 Your name, headline and links shown at the top of the dashboard come from `profile.json` in the project folder. Open it and replace the sample values with your own:
 
@@ -125,7 +146,7 @@ Your name, headline and links shown at the top of the dashboard come from `profi
 
 Every field is optional. [Profile setup]({{ site.baseurl }}{% link profile.md %}) explains each one, how to override them from `.env`, and how your picture and GitHub link fill in on their own from `GITHUB_USERNAME`.
 
-## Step 6: Run it
+## Step 7: Run it
 
 Make sure the Python environment from Step 3 is still active (your terminal line starts with `(.venv)`). If not, activate it again with the activate line from Step 3, run from `apps/backend`.
 
@@ -154,6 +175,9 @@ npm start
 
 Then open [http://localhost:8000](http://localhost:8000). Keep the Python environment from Step 3 active, because `npm start` needs it. To run UniSolve on a server so you can open it from anywhere, see [Hosting]({{ site.baseurl }}{% link hosting.md %}).
 
+{: .warning }
+Before `npm run build`, open `apps/frontend/.env.local` (from Step 5) and empty the `NEXT_PUBLIC_API_BASE_URL` line, or delete the file. The address is fixed into the page when you build, and in the finished version the page and the backend share one address. If you leave `http://127.0.0.1:8000` in, the built page will look for the backend in the wrong place and show **Could not load your profile**.
+
 ## If something goes wrong
 
 | What you see | Likely cause |
@@ -163,6 +187,7 @@ Then open [http://localhost:8000](http://localhost:8000). Keep the Python enviro
 | A platform shows no data | Its username in `.env` is blank or misspelled |
 | An error mentioning `GITHUB_TOKEN` | The storage token is missing. See [Storage]({{ site.baseurl }}{% link configuration/storage.md %}) |
 | Page does not load at `localhost:3000` | Wait a little longer, then check the terminal for red error text |
+| The page opens but says **Could not load your profile** | `apps/frontend/.env.local` is missing. Do Step 5, then restart `npm run dev` |
 
 For the full list of error messages and how to fix each one, see [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}). It has a search box, so you can paste the message you see.
 

@@ -52,7 +52,17 @@ pip install -r requirements.txt
 cd ../..
 ```
 
-### 3. Run both apps together
+### 3. Point the frontend at the backend
+
+The frontend reads its own settings from `apps/frontend/.env.local` (git ignores it, so create it once). The example file already points at the local backend:
+
+Windows PowerShell: `copy apps\frontend\.env.example apps\frontend\.env.local`
+
+macOS/Linux: `cp apps/frontend/.env.example apps/frontend/.env.local`
+
+Without it the dev page cannot find the API and shows "Could not load your profile". Before a production build, empty `NEXT_PUBLIC_API_BASE_URL` in that file (or delete it): the value is baked in at build time, and in production the page and API share one address.
+
+### 4. Run both apps together
 
 Activate the backend virtual environment first, then from the repository root:
 
@@ -63,9 +73,8 @@ npm run dev
 - Frontend: http://localhost:3000
 - Backend: http://127.0.0.1:8000
 - API health: http://127.0.0.1:8000/api/health
-- API docs: http://127.0.0.1:8000/docs
 
-### 4. Production build
+### 5. Production build
 
 ```bash
 npm run build
