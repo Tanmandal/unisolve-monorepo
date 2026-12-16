@@ -8,6 +8,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { buildDayMatrix, type DayCell } from "@/lib/day-matrix";
 import type { FirstAcceptedView } from "@/lib/first-accepted";
 import type { PlatformData } from "@/lib/types";
+import { useHorizontalScroll } from "@/lib/use-horizontal-scroll";
 import { ThemedSelect } from "./ThemedSelect";
 import styles from "./SubmissionBubbleCalendar.module.css";
 
@@ -144,6 +145,17 @@ export function SubmissionBubbleCalendar({
   const [pickedYear, setPickedYear] = useState<number | null>(null);
   const [pickedMode, setMode] = useState<Mode>("donut");
   const [activeDate, setActiveDate] = useState<string | null>(null);
+  const [yearTrackEl, setYearTrackEl] = useState<HTMLDivElement | null>(null);
+
+  const yearsDescending = useMemo(() => [...matrix.years].reverse(), [matrix.years]);
+  const yearOptions = useMemo(
+    () => yearsDescending.map((value) => ({ value: String(value), label: String(value) })),
+    [yearsDescending],
+  );
+  const { edges: yearScrollEdges, scrollByDirection: scrollYears } = useHorizontalScroll(
+    yearTrackEl,
+    { dependencyKey: yearsDescending.join(",") },
+  );
 
   // First solves are all accepted, so a solid bubble reads better than a one-colour donut.
   const mode: Mode = firstOnly ? "tint" : pickedMode;
@@ -236,19 +248,74 @@ export function SubmissionBubbleCalendar({
         ) : null}
 
         {matrix.years.length > 1 ? (
-          <div className={styles.group} role="group" aria-label="Year">
-            {[...matrix.years].reverse().map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`${styles.chip} ${value === year ? styles.chipActive : ""}`}
-                aria-pressed={value === year}
-                onClick={() => setPickedYear(value)}
+          <>
+            <label className={`${styles.filter} ${styles.yearSelect}`}>
+              <span>Year</span>
+              <ThemedSelect<string>
+                label="Select year"
+                value={String(year)}
+                options={yearOptions}
+                maxVisible={yearsDescending.length > 6 ? 6 : undefined}
+                onChange={(next) => {
+                  setPickedYear(Number(next));
+                  setActiveDate(null);
+                }}
+              />
+            </label>
+
+            <div
+              className={`${styles.yearScroller}${
+                yearScrollEdges.scrollable ? ` ${styles.yearScrollerScrollable}` : ""
+              }${yearScrollEdges.left ? ` ${styles.yearScrollerLeft}` : ""}${
+                yearScrollEdges.right ? ` ${styles.yearScrollerRight}` : ""
+              }`}
+            >
+              <div
+                ref={setYearTrackEl}
+                className={styles.yearTrack}
+                role="group"
+                aria-label="Year"
               >
-                {value}
-              </button>
-            ))}
-          </div>
+                {yearsDescending.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`${styles.chip} ${value === year ? styles.chipActive : ""}`}
+                    aria-pressed={value === year}
+                    onClick={() => setPickedYear(value)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+
+              {yearScrollEdges.left ? (
+                <button
+                  type="button"
+                  className={`${styles.yearScrollBtn} ${styles.yearScrollPrev}`}
+                  aria-label="Scroll years left"
+                  onClick={() => scrollYears(-1)}
+                >
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M7.5 2.5 4 6l3.5 3.5" />
+                  </svg>
+                </button>
+              ) : null}
+
+              {yearScrollEdges.right ? (
+                <button
+                  type="button"
+                  className={`${styles.yearScrollBtn} ${styles.yearScrollNext}`}
+                  aria-label="Scroll years right"
+                  onClick={() => scrollYears(1)}
+                >
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M4.5 2.5 8 6l-3.5 3.5" />
+                  </svg>
+                </button>
+              ) : null}
+            </div>
+          </>
         ) : null}
 
         {!firstOnly && matrix.splitDays > 0 ? (

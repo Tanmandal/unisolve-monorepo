@@ -161,6 +161,36 @@
   }
 }
 
+@media (max-width: 560px) {
+  .root {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .trigger {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  .list {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+  }
+
+  .search {
+    min-width: 0;
+  }
+
+  .option {
+    min-height: 36px;
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .list {
     animation: none;
