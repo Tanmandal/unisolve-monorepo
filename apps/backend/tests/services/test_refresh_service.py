@@ -20,6 +20,8 @@ from app.scrapers.codeforces import CodeforcesScraper
 from app.scrapers.codeforces.exceptions import CodeforcesError
 from app.scrapers.cses import CSESScraper
 from app.scrapers.cses.exceptions import CSESError
+from app.scrapers.dmoj import DmojScraper
+from app.scrapers.dmoj.exceptions import DmojError
 from app.scrapers.gfg import GFGScraper
 from app.scrapers.gfg.exceptions import GFGError
 from app.scrapers.leetcode import LeetCodeScraper
@@ -35,7 +37,7 @@ from app.services import (
 )
 from tests.storage.helpers import data
 
-PLATFORMS = ("leetcode", "codechef", "codeforces", "cses", "gfg", "neetcode", "code360")
+PLATFORMS = ("leetcode", "codechef", "codeforces", "cses", "dmoj", "gfg", "neetcode", "code360")
 GIST_ID = "g1"
 
 
@@ -343,7 +345,8 @@ def test_registry_has_the_implemented_adapters():
     assert set(registry) == set(PLATFORMS) and "hackerrank" not in registry
     expected = {
         "leetcode": LeetCodeError, "codechef": CodeChefError, "codeforces": CodeforcesError,
-        "cses": CSESError, "gfg": GFGError, "neetcode": NeetCodeError, "code360": Code360Error,
+        "cses": CSESError, "dmoj": DmojError, "gfg": GFGError, "neetcode": NeetCodeError,
+        "code360": Code360Error,
     }
     for key, base in expected.items():
         assert registry[key].error_types == (base,)
@@ -353,7 +356,7 @@ async def test_registry_factories_build_the_right_adapters():
     settings = Settings(github_token=SecretStr("t"))
     classes = {
         "leetcode": LeetCodeScraper, "codechef": CodeChefScraper, "codeforces": CodeforcesScraper,
-        "cses": CSESScraper, "gfg": GFGScraper, "neetcode": NeetCodeScraper,
+        "cses": CSESScraper, "dmoj": DmojScraper, "gfg": GFGScraper, "neetcode": NeetCodeScraper,
         "code360": Code360Scraper,
     }
     for key, spec in build_registry().items():
