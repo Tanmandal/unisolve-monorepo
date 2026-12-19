@@ -20,7 +20,7 @@ async def refresh_platform(
     store: Annotated[GistStore, Depends(get_store)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> RefreshResponse:
-    """Refresh one platform if stale, or return its stored snapshot and Gist link."""
+    """Refresh one platform if stale; include the snapshot only when it was updated."""
     if platform not in service.supported_platforms:
         raise HTTPException(status_code=404, detail=f"Unsupported platform: {platform}")
     if not settings.is_platform_configured(platform):
@@ -47,6 +47,6 @@ async def refresh_platform(
         status=result.status,
         updated=result.status is RefreshStatus.REFRESHED,
         reason=result.reason,
-        snapshot=result.snapshot,
+        snapshot=result.snapshot if result.status is RefreshStatus.REFRESHED else None,
         file_url=file_url,
     )

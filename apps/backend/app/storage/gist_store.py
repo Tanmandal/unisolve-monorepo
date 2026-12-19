@@ -28,7 +28,7 @@ import json
 import logging
 import re
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from pydantic import ValidationError
 
@@ -81,6 +81,13 @@ def _file_name(platform: str) -> str:
 
 
 class GistStore:
+    # In-memory cache for snapshots to avoid repeated Gist fetches within TTL
+    _snapshot_cache: dict[str, tuple[StoredSnapshot, datetime]]
+    _all_cache: dict[str, StoredSnapshot] | None
+    _all_cache_time: datetime | None
+    _cache_ttl: timedelta
+    _cache_version: int
+
     def __init__(
         self,
         client: GitHubGistClient | None = None,
@@ -97,6 +104,13 @@ class GistStore:
         self._clock = clock
         self._page_size = discovery_page_size
         self._max_pages = discovery_max_pages
+        # Initialize in-memory caches
+        self._snapshot_cache = {}
+        self._all_cache = None
+        self._all_cache_time = None
+        self._cache_ttl = timedelta(hours=self._settings.data_refresh_interval_hours)
+        self._cache_version = 0
+
         self._explicit_id = (self._settings.github_gist_id or "").strip() or None
         self._marker = self._settings.github_gist_name.strip()
         if not self._marker:
@@ -150,6 +164,11 @@ class GistStore:
             if exc.status_code == 404:
                 if self._gist_id == gist_id:
                     self._gist_id = None
+                # The Gist is gone, so every cached snapshot is stale.
+                self._cache_version += 1
+                self._snapshot_cache.clear()
+                self._all_cache = None
+                self._all_cache_time = None
                 raise GistNotFoundError(
                     f"Gist {gist_id} was not found or is not accessible with this token. "
                     "If GITHUB_GIST_ID is set, check it; it is never replaced automatically."
@@ -301,32 +320,81 @@ class GistStore:
         gist = await self._existing_gist()
         return Manifest() if gist is None else await self._parse_manifest(gist)
 
+    def _cache_is_fresh(self, now: datetime, cached_at: datetime) -> bool:
+        age = now - cached_at
+        return timedelta(0) <= age < self._cache_ttl
+
     async def load(self, platform: str) -> StoredSnapshot | None:
-        """Stored snapshot, or None if there is none. Raises SnapshotCorruptedError."""
+        """Stored snapshot, or None if there is none. Raises SnapshotCorruptedError.
+
+        Uses an in-memory cache to avoid repeated Gist fetches within TTL.
+        """
         _file_name(platform)
-        gist = await self._existing_gist()
-        return None if gist is None else await self._parse_snapshot(gist, platform)
+        now = self._clock()
+        cached = self._snapshot_cache.get(platform)
+        if cached is not None:
+            snapshot, cached_at = cached
+            if self._cache_is_fresh(now, cached_at):
+                return snapshot
+
+        version = self._cache_version
+        try:
+            gist = await self._existing_gist()
+            snapshot = None if gist is None else await self._parse_snapshot(gist, platform)
+        except Exception:
+            if self._cache_version == version:
+                self._snapshot_cache.pop(platform, None)
+            raise
+
+        if self._cache_version == version:
+            cached = self._snapshot_cache.get(platform)
+            if cached is None or cached[1] <= now:
+                if snapshot is not None:
+                    self._snapshot_cache[platform] = (snapshot, now)
+                else:
+                    self._snapshot_cache.pop(platform, None)
+        return snapshot
 
     async def load_all(self) -> dict[str, StoredSnapshot]:
-        """All readable snapshots keyed by platform. Corrupted files are logged and skipped."""
+        """All readable snapshots keyed by platform. Corrupted files are logged and skipped.
+
+        Uses an in-memory cache to avoid repeated Gist fetches within TTL.
+        """
+        now = self._clock()
+        if self._all_cache is not None and self._all_cache_time is not None:
+            if self._cache_is_fresh(now, self._all_cache_time):
+                return dict(self._all_cache)
+
+        version = self._cache_version
         gist = await self._existing_gist()
         result: dict[str, StoredSnapshot] = {}
-        if gist is None:
-            return result
-        for name in sorted(gist.files):
-            if name in (MANIFEST_FILE, PROFILE_FILE) or not name.endswith(".json"):
-                continue
-            platform = name.removesuffix(".json")
-            if not _PLATFORM_KEY.match(platform):
-                continue
-            try:
-                snapshot = await self._parse_snapshot(gist, platform)
-            except SnapshotCorruptedError:
-                logger.warning("Skipping unreadable snapshot file %s.", name)
-                continue
-            if snapshot is not None:
-                result[platform] = snapshot
-        return result
+        if gist is not None:
+            for name in sorted(gist.files):
+                if name in (MANIFEST_FILE, PROFILE_FILE) or not name.endswith(".json"):
+                    continue
+                platform = name.removesuffix(".json")
+                if not _PLATFORM_KEY.match(platform):
+                    continue
+                try:
+                    snapshot = await self._parse_snapshot(gist, platform)
+                except SnapshotCorruptedError:
+                    logger.warning("Skipping unreadable snapshot file %s.", name)
+                    continue
+                if snapshot is not None:
+                    result[platform] = snapshot
+
+        if self._cache_version == version and (
+            self._all_cache_time is None or self._all_cache_time <= now
+        ):
+            self._all_cache = result
+            self._all_cache_time = now
+            # Keep per-platform cache aligned with the full Gist read.
+            for platform in list(self._snapshot_cache):
+                if platform not in result:
+                    del self._snapshot_cache[platform]
+            for platform, snapshot in result.items():
+                self._snapshot_cache[platform] = (snapshot, now)
+        return dict(result)
 
     async def save(self, platform: str, data: PlatformData) -> SaveResult:
         """Apply snapshot protection, then persist snapshot (if accepted) and manifest in one PATCH."""
@@ -359,6 +427,13 @@ class GistStore:
             files[MANIFEST_FILE] = manifest.model_dump_json(indent=2)
 
             await self._client.update(gist_id, files)
+
+            # Invalidate caches after a write so the next read reflects the new Gist state.
+            self._cache_version += 1
+            self._snapshot_cache.pop(platform, None)
+            self._all_cache = None
+            self._all_cache_time = None
+
             return SaveResult(accepted=replace, reason=reason, snapshot=snapshot, entry=entry)
 
     async def record_failure(self, platform: str, error: str) -> PlatformEntry:

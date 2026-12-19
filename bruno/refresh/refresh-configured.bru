@@ -23,9 +23,13 @@ tests {
     expect(res.status).to.equal(200);
   });
   
-  test("returns the stored snapshot object", () => {
-    expect(res.body.snapshot).to.be.an("object");
-    expect(res.body.snapshot.platform).to.be.a("string");
+  test("returns snapshot only when updated", () => {
+    if (res.body.updated) {
+      expect(res.body.snapshot).to.be.an("object");
+      expect(res.body.snapshot.platform).to.be.a("string");
+    } else {
+      expect(res.body.snapshot).to.equal(null);
+    }
   });
   
   test("reports whether the snapshot changed", () => {
