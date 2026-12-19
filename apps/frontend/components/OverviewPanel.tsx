@@ -53,8 +53,10 @@ export default function OverviewPanel({
     .filter((line) => line.stats.difficulty === null)
     .map((line) => line.platform);
   const hasCodeforces = lines.some((line) => line.platform.toLowerCase() === "codeforces");
+  const hasDmoj = lines.some((line) => line.platform.toLowerCase() === "dmoj");
   const difficultyNotes = [
     hasCodeforces ? "Codeforces is bucketed by problem rating." : null,
+    hasDmoj ? "DMOJ is bucketed by problem points." : null,
     unlabelled.length > 0
       ? `${unlabelled.join(", ")} ${unlabelled.length === 1 ? "has" : "have"} no difficulty labels, so ${unlabelled.length === 1 ? "its" : "their"} problems show as Unclassified.`
       : null,

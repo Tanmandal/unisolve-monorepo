@@ -3,7 +3,7 @@
 Endpoints (docs.dmoj.ca/#/site/api):
   GET /user/<username>              -> {"object": {username, solved_problems, contests, ...}}
   GET /submissions?user=<username>  -> paginated list, OLDEST first, 1000/page, 1-indexed
-  GET /problems?code=a&code=b       -> paginated problem metadata (names, types, group)
+  GET /problems?code=a&code=b       -> paginated problem metadata (names, types, group, points)
 """
 
 from urllib.parse import quote
