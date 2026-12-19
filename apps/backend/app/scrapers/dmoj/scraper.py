@@ -567,9 +567,10 @@ class DmojScraper:
 
         rows = submissions or []
 
-        # Problem metadata (title/types). The stored snapshot already knows every code
-        # it has solved, so it seeds the map and only genuinely new codes are fetched.
-        # Skip seeding after a failed "problems" section so the healing run refetches.
+        # Problem metadata (title/types/points). The stored snapshot already knows every
+        # code it has solved, so it seeds the map and only genuinely new codes are
+        # fetched. Skip seeding after a failed "problems" section so the healing run
+        # refetches.
         seed_previous = previous is not None and (
             "problems" not in previous.metadata.failed_sections
         )

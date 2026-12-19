@@ -50,7 +50,7 @@ Restart UniSolve after saving.
 - The number of contests you took part in
 - Your solved problems and submissions, including failed attempts, with problem names and topic tags
 - Your activity calendar, worked out from your submission times
-- Problems are shown without a difficulty label, because DMOJ does not publish one
+- Problems grouped by their DMOJ points, since DMOJ has no difficulty labels: up to 10 points is easy, up to 20 is medium, and higher is hard. Problems without a point value are unclassified.
 
 ## First run and later runs
 

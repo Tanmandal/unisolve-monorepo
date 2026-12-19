@@ -12,6 +12,7 @@ from app.config import Settings
 from app.models.common import (
     AuthStatus,
     CollectionStatus,
+    Difficulty,
     PlatformData,
     SolvedProblem,
     Submission,
@@ -668,6 +669,88 @@ async def test_pending_submission_is_refreshed_on_the_next_run():
     assert newest.submission_id == "109"
     assert newest.status == "Accepted"
     assert data.statistics.accepted_submissions == 10
+
+
+# ---- difficulty (points buckets) ------------------------------------------------
+@pytest.mark.parametrize(
+    ("points", "expected"),
+    [
+        (None, Difficulty.UNKNOWN),  # no point value -> unclassified
+        (0, Difficulty.EASY),
+        (1, Difficulty.EASY),
+        (3, Difficulty.EASY),
+        (10, Difficulty.EASY),
+        (12, Difficulty.MEDIUM),
+        (20, Difficulty.MEDIUM),
+        (25, Difficulty.HARD),
+        (50, Difficulty.HARD),
+        (100, Difficulty.HARD),  # beyond the documented ladder: still hard
+    ],
+)
+def test_points_bucket_into_difficulty_tiers(points: float | None, expected: Difficulty):
+    assert normalizer.normalize_difficulty(points) is expected
+
+
+def test_non_numeric_points_stay_unclassified():
+    assert normalizer.normalize_difficulty("3") is Difficulty.UNKNOWN
+
+
+async def test_solved_problems_are_bucketed_by_points():
+    problems = {
+        "aplusb": {"code": "aplusb", "name": "A Plus B", "types": [], "points": 3.0},
+        "mid": {"code": "mid", "name": "Mid", "types": [], "points": 15.0},
+        "big": {"code": "big", "name": "Big", "types": [], "points": 25.0},
+        "free": {"code": "free", "name": "Free", "types": []},  # no points field
+    }
+    rows = [dmoj_sub(1, "2026-01-01T10:00:00+00:00")]
+    client = FakeDmojClient(
+        rows, solved=["aplusb", "mid", "big", "free"], problems=problems
+    )
+    async with scraper_for(client, FakeStore()) as scraper:
+        data = await scraper.fetch_all()
+
+    by_id = {p.problem_id: p for p in data.solved_problems}
+    assert by_id["aplusb"].difficulty is Difficulty.EASY
+    assert by_id["mid"].difficulty is Difficulty.MEDIUM
+    assert by_id["big"].difficulty is Difficulty.HARD
+    assert by_id["free"].difficulty is Difficulty.UNKNOWN
+    assert data.statistics.easy_solved == 1
+    assert data.statistics.medium_solved == 1
+    assert data.statistics.hard_solved == 1
+
+
+async def test_incremental_merge_keeps_stored_difficulty_and_recounts_buckets():
+    rows = ten_rows()
+    stored = stored_from_rows(rows, upto=9)
+    stored = stored.model_copy(
+        update={
+            "solved_problems": [
+                SolvedProblem(problem_id="aplusb", title="A Plus B", difficulty=Difficulty.HARD)
+            ]
+        }
+    )
+    # No `problems` fixture: an incremental run only fetches metadata for new codes,
+    # so the fresh "aplusb" row arrives without points and must not wipe the tier.
+    client = FakeDmojClient(rows, page_size=3, solved=["aplusb"])
+    async with scraper_for(client, FakeStore(stored)) as scraper:
+        data = await scraper.fetch_all()
+
+    solved = {p.problem_id: p for p in data.solved_problems}
+    assert solved["aplusb"].difficulty is Difficulty.HARD
+    assert data.statistics.hard_solved == 1
+    assert data.statistics.easy_solved == 0
+    assert data.statistics.medium_solved == 0
+
+
+def test_merge_solved_problems_never_loses_a_known_difficulty():
+    previous = [
+        SolvedProblem(problem_id="aplusb", title="A Plus B", difficulty=Difficulty.MEDIUM)
+    ]
+    fresh = [
+        SolvedProblem(problem_id="aplusb", title="A Plus B", difficulty=Difficulty.UNKNOWN)
+    ]
+    merged, _ = normalizer.merge_solved_problems(previous, fresh)
+    assert merged[0].difficulty is Difficulty.MEDIUM
 
 
 # ---- normalizer ------------------------------------------------------------------

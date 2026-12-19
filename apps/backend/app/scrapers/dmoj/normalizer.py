@@ -29,6 +29,12 @@ ACCEPTED_STATUS = "Accepted"  # the normalized status string stored in snapshots
 UNKNOWN_STATUS = "Unknown"  # still being judged; refreshed on the next run
 _EPOCH = datetime.min.replace(tzinfo=timezone.utc)
 
+# Problem points -> common Difficulty. DMOJ has no easy/medium/hard labels, so these
+# thresholds are an interpretation (like Codeforces' rating buckets); a problem with
+# no point value stays UNKNOWN.
+EASY_MAX_POINTS = 10
+MEDIUM_MAX_POINTS = 20
+
 
 # ---- helpers -------------------------------------------------------------------
 def parse_iso(value: str | None) -> datetime | None:
@@ -64,6 +70,17 @@ def problem_title(code: str, info: Mapping[str, dict] | None) -> str:
     entry = (info or {}).get(code)
     name = entry.get("name") if isinstance(entry, dict) else None
     return str(name) if name else code
+
+
+def normalize_difficulty(points: object) -> Difficulty:
+    """Bucket a problem by its point value; DMOJ publishes no difficulty label."""
+    if isinstance(points, bool) or not isinstance(points, (int, float)):
+        return Difficulty.UNKNOWN
+    if points <= EASY_MAX_POINTS:
+        return Difficulty.EASY
+    if points <= MEDIUM_MAX_POINTS:
+        return Difficulty.MEDIUM
+    return Difficulty.HARD
 
 
 # ---- statistics ----------------------------------------------------------------
@@ -106,6 +123,9 @@ def normalize_statistics(
 
     return PlatformStatistics(
         total_solved=user.problem_count if user.problem_count is not None else len(solved),
+        easy_solved=sum(p.difficulty == Difficulty.EASY for p in solved),
+        medium_solved=sum(p.difficulty == Difficulty.MEDIUM for p in solved),
+        hard_solved=sum(p.difficulty == Difficulty.HARD for p in solved),
         total_submissions=total_submissions,
         accepted_submissions=accepted,
         language_stats=language_stats,
@@ -139,12 +159,13 @@ def normalize_solved_problems(
         times = accepted_times.get(code, [])
         entry = (info or {}).get(code) or {}
         types = entry.get("types") if isinstance(entry, dict) else None
+        points = entry.get("points") if isinstance(entry, dict) else None
         solved.append(
             SolvedProblem(
                 problem_id=code,
                 title=problem_title(code, info),
                 problem_url=build_problem_url(code),
-                difficulty=Difficulty.UNKNOWN,  # DMOJ publishes no difficulty
+                difficulty=normalize_difficulty(points),  # points buckets; see above
                 first_submitted_at=min(times) if times else None,
                 last_submitted_at=max(times) if times else None,
                 topics=[str(t) for t in types] if isinstance(types, list) else [],
@@ -271,6 +292,13 @@ def merge_solved_problems(
                     default=None,
                 ),
                 "title": old.title if problem.title == pid else problem.title,
+                # fresh row carries the newer difficulty, but never lose a known one:
+                # incremental runs only fetch metadata for genuinely new codes.
+                "difficulty": (
+                    problem.difficulty
+                    if problem.difficulty != Difficulty.UNKNOWN
+                    else old.difficulty
+                ),
                 "problem_url": problem.problem_url or old.problem_url,
                 "topics": problem.topics or old.topics,
             }
@@ -300,7 +328,9 @@ def merge_platform_data(
     )
 
     topic_stats: dict[str, int] = defaultdict(int)
+    by_difficulty: dict[Difficulty, int] = defaultdict(int)
     for problem in merged_solved:
+        by_difficulty[problem.difficulty] += 1
         for topic in problem.topics:
             topic_stats[topic] += 1
     language_stats: dict[str, int] = defaultdict(int)
@@ -317,6 +347,9 @@ def merge_platform_data(
             if fresh.statistics.total_solved is not None
             else len(merged_solved)
         ),
+        easy_solved=by_difficulty[Difficulty.EASY],
+        medium_solved=by_difficulty[Difficulty.MEDIUM],
+        hard_solved=by_difficulty[Difficulty.HARD],
         total_submissions=(
             fresh.statistics.total_submissions
             if fresh.statistics.total_submissions is not None
