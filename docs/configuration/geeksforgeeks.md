@@ -12,7 +12,7 @@ GeeksforGeeks (GFG) needs the email and password you use to log in.
 
 The email address (or username) and password of your GeeksforGeeks account.
 
-If you log in to GeeksforGeeks with Google (or Facebook) and have never set a password, set one first: open the [GFG login page](https://auth.geeksforgeeks.org/), click **Forgot password**, enter your email, and follow the link it sends to set a password. Then use that password in `.env`.
+If you log in to GeeksforGeeks with Google (or Facebook) and have never set a password, set one first: open the [GFG login page](https://auth.geeksforgeeks.org/), click **Forgot password**, enter your email/username, and follow the link it sends to set a password. Then use that password in `.env`.
 
 ## Set it up
 
