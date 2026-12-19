@@ -55,7 +55,7 @@ All backend code is under `apps/backend/app`.
 |-------|--------------|
 | `GET /api/health` | Returns `{"status": "ok"}`. `/health` also works for uptime probes. |
 | `GET /api/profile` | Returns the Gist link, the platforms that are configured and your profile details. It creates the Gist if there is none yet, and copies `profile.json` into it when it changed. |
-| `POST /api/refresh/{platform}` | Refreshes one platform if its saved data is stale, and returns the stored snapshot with a link to its Gist file |
+| `POST /api/refresh/{platform}` | Refreshes one platform if its saved data is stale, and links to its Gist file. The snapshot is included only when the refresh saved new data (`updated: true`); otherwise `snapshot` is `null`. |
 
 A refresh answers `404` for an unsupported platform, `409` for a platform that has nothing configured in `.env`, and `502` when the platform fails or the Gist cannot be saved.
 
@@ -63,7 +63,7 @@ A refresh answers `404` for an unsupported platform, `409` for a platform that h
 
 `RefreshService` decides what happens when a refresh is requested. There is one instance per process.
 
-1. It loads the stored snapshot for the platform. If that snapshot is younger than `DATA_REFRESH_INTERVAL_HOURS` (24 by default), it stops with status `fresh` and scrapes nothing.
+1. It loads the stored snapshot for the platform. `GistStore` caches loaded snapshots in memory for `DATA_REFRESH_INTERVAL_HOURS`, so repeated refresh requests within that window do not download the Gist again. Writes invalidate the cache. If the snapshot is younger than `DATA_REFRESH_INTERVAL_HOURS` (24 by default), the refresh stops with status `fresh` and scrapes nothing.
 2. Otherwise it runs the adapter. Concurrent requests for the same platform share one scrape.
 3. If the adapter raises one of its own errors, or times out, the status is `failed`. The failure is recorded in `manifest.json` as a short name only, and the stored snapshot is left untouched.
 4. If the adapter succeeds, any known secret is scrubbed out of its warnings, because they end up in a public Gist.

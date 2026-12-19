@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     github_gist_id: str | None = None
     github_gist_name: str = "developer-profile-aggregator:snapshots"
     codechef_username: str | None = None
+    dmoj_username: str | None = None
+    # Optional DMOJ API token (Edit profile page on dmoj.ca). Blank = public requests.
+    dmoj_token: SecretStr | None = None
     hackerrank_username: str | None = None
     # GeeksforGeeks: either a raw browser cookie string (gfg_cookie), or
     # gfg_username + gfg_password. The cookie wins when both are set.
@@ -158,6 +161,12 @@ class Settings(BaseSettings):
         """True when CODECHEF_USERNAME is set. Its API is public; there are no
         credentials to check."""
         return bool(self.codechef_username and self.codechef_username.strip())
+
+    @property
+    def has_dmoj_username(self) -> bool:
+        """True when DMOJ_USERNAME is set. Its API is public; there are no
+        credentials to check."""
+        return bool(self.dmoj_username and self.dmoj_username.strip())
 
     @property
     def has_hackerrank_username(self) -> bool:

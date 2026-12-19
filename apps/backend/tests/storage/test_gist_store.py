@@ -60,6 +60,77 @@ async def test_load_all_and_missing(store):
     assert set(await store.load_all()) == {"leetcode", "cses"}
 
 
+async def test_load_caches_snapshot_within_ttl(store, fake, now):
+    await store.save("leetcode", data())
+    fake.requests.clear()
+    first = await store.load("leetcode")
+    assert first is not None
+    calls_after_first = len(fake.requests)
+
+    second = await store.load("leetcode")
+    assert second is first
+    assert len(fake.requests) == calls_after_first  # served from memory
+
+    now[0] += timedelta(hours=24)
+    third = await store.load("leetcode")
+    assert third is not None and third is not first
+    assert len(fake.requests) > calls_after_first  # TTL expired -> refetched
+
+
+async def test_load_all_caches_and_returns_copy(store, fake):
+    await store.save("leetcode", data())
+    fake.requests.clear()
+    first = await store.load_all()
+    assert set(first) == {"leetcode"}
+    calls_after_first = len(fake.requests)
+
+    second = await store.load_all()
+    assert set(second) == {"leetcode"}
+    assert second is not first
+    assert len(fake.requests) == calls_after_first  # served from memory
+
+    second.pop("leetcode")
+    assert "leetcode" in (await store.load_all())
+
+
+async def test_save_invalidates_snapshot_and_all_caches(store):
+    await store.save("leetcode", data(n=2))
+    assert len((await store.load("leetcode")).solved_problems) == 2
+    assert len((await store.load_all())["leetcode"].solved_problems) == 2
+
+    await store.save("leetcode", data(n=4))
+    loaded = await store.load("leetcode")
+    assert loaded is not None and len(loaded.solved_problems) == 4
+    assert len((await store.load_all())["leetcode"].solved_problems) == 4
+
+
+async def test_load_all_evicts_removed_platforms(store, files, fake):
+    await store.save("leetcode", data())
+    await store.save("cses", data("cses"))
+    assert set(await store.load_all()) == {"leetcode", "cses"}
+    assert "leetcode" in store._snapshot_cache
+
+    files.pop("leetcode.json")
+    # Saving another platform invalidates the all-platform cache without expiring
+    # leetcode's per-platform cache entry, so load_all() must evict it explicitly.
+    await store.save("cses", data("cses", n=5))
+    fake.requests.clear()
+    assert set(await store.load_all()) == {"cses"}
+    assert "leetcode" not in store._snapshot_cache
+    assert any(request.method == "GET" for request in fake.requests)
+
+
+async def test_404_clears_snapshot_cache(store, fake, now):
+    await store.save("leetcode", data())
+    assert (await store.load("leetcode")) is not None
+    fake.gists.pop(GIST_ID)
+
+    now[0] += timedelta(hours=24)  # expire the cached snapshot so load() fetches
+    with pytest.raises(GistNotFoundError):
+        await store.load("leetcode")
+    assert "leetcode" not in store._snapshot_cache
+
+
 # ---- owner profile (profile.json) --------------------------------------------
 OWNER = OwnerProfile(name="Ada", headline="Dev", links=OwnerLinks(github="https://github.com/ada"))
 

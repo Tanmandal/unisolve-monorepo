@@ -203,16 +203,27 @@ async def test_refresh_returns_updated_json_and_file_link(api):
     assert response.status_code == 200
     assert body["updated"] is True and body["status"] == "refreshed"
     assert body["file_url"] == f"{GIST_URL}#file-codeforces-json"
-    assert body["snapshot"]["platform"] == "codeforces"
+    assert body["snapshot"]["platform"] == "codeforces"  # present when updated
 
 
-async def test_fresh_refresh_returns_stored_json(api):
+async def test_fresh_refresh_omits_snapshot(api):
     result = RefreshResult("codeforces", RefreshStatus.FRESH, stored(), "fresh")
     async with api(result, Settings(_env_file=None, codeforces_username="cf")) as client:
         response = await client.post("/api/refresh/codeforces")
     body = response.json()
     assert response.status_code == 200
-    assert body["updated"] is False and body["snapshot"]["platform"] == "codeforces"
+    assert body["status"] == "fresh"
+    assert body["updated"] is False and body["snapshot"] is None  # removed when not updated
+
+
+async def test_rejected_refresh_omits_snapshot(api):
+    result = RefreshResult("codeforces", RefreshStatus.REJECTED, stored(), "partial scrape rejected")
+    async with api(result, Settings(_env_file=None, codeforces_username="cf")) as client:
+        response = await client.post("/api/refresh/codeforces")
+    body = response.json()
+    assert response.status_code == 200
+    assert body["status"] == "rejected"
+    assert body["updated"] is False and body["snapshot"] is None
 
 
 async def test_unconfigured_platform_is_rejected(api):

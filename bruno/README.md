@@ -24,7 +24,7 @@ Or open the `bruno` folder as a collection in the Bruno app and select the `Loca
 
 - `health/health-check.bru` — `GET /api/health`, always `200`
 - `profile/get-profile.bru` — `GET /api/profile`, `200` with a Gist URL or `404` before the first snapshot
-- `refresh/refresh-configured.bru` — `POST /api/refresh/{platform}`, returns the JSON snapshot and Gist file link
+- `refresh/refresh-configured.bru` — `POST /api/refresh/{platform}`, returns the Gist file link; includes the JSON snapshot only when `updated` is `true`
 - `refresh/refresh-unconfigured.bru` — `POST /api/refresh/{platform}`, `409` when the platform is not configured
 - `refresh/refresh-unknown.bru` — `POST /api/refresh/{platform}`, `404` for a folder that is not in `app/scrapers`
 

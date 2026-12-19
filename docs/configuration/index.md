@@ -40,6 +40,7 @@ GITHUB_TOKEN=ghp_abc123...
 |----------|---------------|------------|
 | [Codeforces]({{ site.baseurl }}{% link configuration/codeforces.md %}) | Username | Easy |
 | [CodeChef]({{ site.baseurl }}{% link configuration/codechef.md %}) | Username | Easy |
+| [DMOJ]({{ site.baseurl }}{% link configuration/dmoj.md %}) | Username | Easy |
 | [LeetCode]({{ site.baseurl }}{% link configuration/leetcode.md %}) | Username. A password or browser cookies give you the full history. | Medium |
 | [GeeksforGeeks]({{ site.baseurl }}{% link configuration/geeksforgeeks.md %}) | Username and password | Easy |
 | [CSES]({{ site.baseurl }}{% link configuration/cses.md %}) | Username and password | Easy |
