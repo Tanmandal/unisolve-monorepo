@@ -12,6 +12,8 @@ GeeksforGeeks (GFG) needs the email and password you use to log in.
 
 The email address (or username) and password of your GeeksforGeeks account.
 
+If you log in to GeeksforGeeks with Google (or Facebook) and have never set a password, set one first: open the [GFG login page](https://auth.geeksforgeeks.org/), click **Forgot password**, enter your email, and follow the link it sends to set a password. Then use that password in `.env`.
+
 ## Set it up
 
 In `.env`:
@@ -24,7 +26,7 @@ GFG_PASSWORD=your_password
 Restart UniSolve after saving.
 
 {: .warning }
-The example file ships with sample values on these two lines. If you are **not** using GeeksforGeeks, make sure both lines are **blank**, or UniSolve will try to log in with the sample values.
+Replace the sample values above with your own email and password. If you are **not** using GeeksforGeeks, leave both lines **blank**; if either line is blank, UniSolve skips GeeksforGeeks.
 
 {: .note }
 Your password stays in your `.env` file and is used to log in to GeeksforGeeks. Do not put it in `profile.json` or share the file.
@@ -51,5 +53,5 @@ These are commented out in `.env.example`. Remove the `#` to use them.
 
 | What you see | What to do |
 |--------------|------------|
-| "GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD." | Check the email and password in `.env`. Try logging in on the GFG website with the same details. |
+| "GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD." | Check the email and password in `.env`. Try logging in on the GFG website with the same details; if you never set a password, use **Forgot password** on the login page to set one. |
 | No GFG data | One of the two lines is blank. Both are required. |
