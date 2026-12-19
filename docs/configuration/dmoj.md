@@ -6,7 +6,7 @@ nav_order: 9
 
 # DMOJ
 
-DMOJ only needs your username, with no password or token. UniSolve uses DMOJ's public API.
+DMOJ only needs your username, with no password. UniSolve uses DMOJ's public API, and you can optionally add an API token.
 
 ## What you need
 
@@ -14,7 +14,7 @@ Your DMOJ **username**, which is the name shown on your profile.
 
 To find it, open your profile on DMOJ and look at the address. For `dmoj.ca/user/tourist`, the username is `tourist`.
 
-You can also add an optional **API token**, which you generate on your DMOJ *Edit profile* page. With a token, UniSolve's requests are authenticated as your account rather than anonymous. DMOJ does not document how it counts the 90-requests-a-minute limit, but we expect a token to make it apply to your account rather than the IP address you share with others, which would help on shared hosting. If DMOJ rejects the token, UniSolve falls back to the public API and records a warning in the snapshot.
+An optional **API token** is also supported: it signs requests in as your account instead of anonymous. How to get one is described below.
 
 ## Set it up
 
@@ -30,7 +30,17 @@ Optionally, add your API token:
 DMOJ_TOKEN=your_api_token
 ```
 
-Leave `DMOJ_TOKEN` blank to use the public API. If you add one, keep it out of `profile.json` and do not share it.
+To get a token:
+
+1. Log in at [dmoj.ca](https://dmoj.ca) and open [dmoj.ca/edit/profile](https://dmoj.ca/edit/profile), the **Edit profile** page.
+2. Find the **API token** row and click **Generate**.
+3. Confirm the dialog. The 48-character token is then shown on the page — copy it before you leave.
+4. Paste it into `.env` as `DMOJ_TOKEN=your_token`.
+
+{: .warning }
+The token is shown only once on that page. Generating a new one invalidates the old one, and a token signs in as your account (even without two-factor authentication), so keep it out of `profile.json` and do not share it.
+
+Leave `DMOJ_TOKEN` blank to use the public API. With a token, requests are authenticated as your account rather than anonymous; DMOJ does not document how it counts the 90-requests-a-minute limit, but we expect it to then apply to your account rather than the IP address you share with others, which would help on shared hosting. If DMOJ rejects the token, UniSolve falls back to the public API and records a warning in the snapshot.
 
 Restart UniSolve after saving.
 

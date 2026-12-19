@@ -26,14 +26,16 @@ LEETCODE_PASSWORD=your_password
 
 You can use your email instead of your username on the first line.
 
+If your account does not have a password yet (for example, you signed up with Google or GitHub), set one first: open [leetcode.com/settings/](https://leetcode.com/settings/), set a password for your account, then use it here.
+
 This is the easiest option, and it keeps working without you having to refresh anything.
 
 {: .tip }
-If you normally sign in to LeetCode with Google or GitHub, you may not have a LeetCode password, and password login will not work for you. Use Option B instead.
+Keep Two-step authentication **off** on this account. Password login cannot answer two-step prompts; if you keep it on, use Option B instead.
 
 ### Option B: Browser cookies
 
-Use this if you have two-factor authentication turned on, or sign in with Google or GitHub.
+Use this if you have two-step authentication turned on, or sign in with Google or GitHub.
 
 1. Open [leetcode.com](https://leetcode.com) in your browser and log in.
 2. Open Developer Tools: press `F12`, or `Ctrl+Shift+I` on Windows and Linux, or `Cmd+Option+I` on macOS.
@@ -81,7 +83,7 @@ These are commented out in `.env.example`. Remove the `#` to use them.
 | What you see | What to do |
 |--------------|------------|
 | No LeetCode data | Set both `LEETCODE_USERNAME` and `LEETCODE_PASSWORD`, or both `LEETCODE_SESSION` and `LEETCODE_CSRF_TOKEN`. |
-| "LeetCode reports the configured session is not signed in" or "LeetCode rejected login" | The password is wrong, or the cookies expired. Check the password, or copy new cookies. |
+| "LeetCode reports the configured session is not signed in" or "LeetCode rejected login" | The password is wrong, Two-step authentication is on, or the cookies expired. Check the password (turn Two-step authentication off for password login), or copy new cookies. |
 | "The configured session belongs to ..., not ..." | `LEETCODE_USERNAME` is a different account from the password or cookies. Make them the same account. |
 | "LeetCode user '...' was not found." | The username is misspelled. Check your profile address. |
 | Collection is slow or stops partway | LeetCode is rate-limiting. Lower `LEETCODE_CONCURRENCY` and try again later. |
