@@ -111,3 +111,7 @@ On your own computer, the dashboard is only for you. If you host UniSolve on a s
 ### Do I have to host it?
 
 No. You can run it on your own computer whenever you want to look at your stats. Hosting is only for reaching it from anywhere.
+
+### Is UniSolve affiliated with these platforms?
+
+No. UniSolve is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any of the supported coding platforms or GitHub. All trademarks belong to their respective owners. Review each platform's Terms of Service independently before using UniSolve with your account.
