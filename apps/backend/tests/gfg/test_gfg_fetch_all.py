@@ -11,13 +11,20 @@ Covers the contract that matters for the stored Gist JSON:
 Run from apps/backend:   pytest tests/gfg/test_gfg_fetch_all.py
 """
 
+import base64
+import logging
 import re
 from datetime import datetime, timezone
+from urllib.parse import parse_qs
 
+import httpx
 import pytest
+from pydantic import SecretStr
 
+from app.config import Settings
 from app.models.common import AuthStatus, CollectionStatus, PlatformData
 from app.scrapers.gfg import queries
+from app.scrapers.gfg.client import GFGClient, LOGIN_URL
 from app.scrapers.gfg.exceptions import AuthenticationError, RequestError
 from app.scrapers.gfg.scraper import GFGScraper
 from tests.gfg.test_gfg_incremental import platform_data, solved_problem, submission
@@ -305,3 +312,88 @@ async def test_incremental_login_failure_raises_and_leaves_the_snapshot_alone():
             await scraper.fetch_all()
 
     assert store.saved == []
+
+
+def _gfg_settings() -> Settings:
+    return Settings(
+        _env_file=None,
+        gfg_username="user@example.com",
+        gfg_password=SecretStr("super-secret-password"),
+    )
+
+
+async def test_login_logs_status_and_sanitized_body_on_http_400(caplog):
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == LOGIN_URL
+        assert request.headers["content-type"].startswith("application/x-www-form-urlencoded")
+        form = parse_qs(request.read().decode())
+        assert form == {
+            "user": ["user@example.com"],
+            "pass": ["super-secret-password"],
+            "reqType": ["Login"],
+            "rem": ["on"],
+            "platform": ["app"],
+        }
+        return httpx.Response(
+            400,
+            json={
+                "error": "Bad login payload",
+                "echo_user": "user@example.com",
+                "echo_pass": "super-secret-password",
+            },
+        )
+
+    caplog.set_level(logging.WARNING)
+    async with GFGClient(_gfg_settings(), transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(RequestError) as exc_info:
+            await client.login()
+
+    assert exc_info.value.status_code == 400
+    assert "GFG login failed:" in caplog.text
+    assert "status=400" in caplog.text
+    assert "Bad login payload" in caplog.text
+    assert "super-secret-password" not in caplog.text
+    assert "user@example.com" not in caplog.text
+
+
+async def test_login_logs_and_raises_when_200_lacks_auth_token(caplog):
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == LOGIN_URL
+        return httpx.Response(200, json={"status": False, "message": "Invalid credentials"})
+
+    caplog.set_level(logging.WARNING)
+    async with GFGClient(_gfg_settings(), transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(AuthenticationError):
+            await client.login()
+
+    assert "status=200" in caplog.text
+    assert "Invalid credentials" in caplog.text
+
+
+async def test_login_sets_cookie_and_app_authorization_header(caplog):
+    seen_headers: list[httpx.Headers] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == LOGIN_URL:
+            return httpx.Response(
+                200,
+                json={
+                    "status": True,
+                    "data": {"user": {"handle": "tester"}, "authToken": "tok+1/2="},
+                },
+            )
+        seen_headers.append(request.headers)
+        return httpx.Response(200, json={"handle": "tester"})
+
+    caplog.set_level(logging.WARNING)
+    async with GFGClient(_gfg_settings(), transport=httpx.MockTransport(handler)) as client:
+        await client.login()
+        body = await client.get_json(queries.USER_INFO_URL, "getUserInfo")
+
+    expected_b64 = base64.b64encode(b"tester").decode("ascii")
+    assert body == {"handle": "tester"}
+    assert client._cookies == {"gfguserName": "tester%2Ftok%2B1%2F2%3D"}
+    assert client._auth_header == f"app#{expected_b64}#tok+1/2="
+    assert seen_headers[0]["cookie"] == "gfguserName=tester%2Ftok%2B1%2F2%3D"
+    assert seen_headers[0]["authorization"] == f"app#{expected_b64}#tok+1/2="
+    assert caplog.text == ""
