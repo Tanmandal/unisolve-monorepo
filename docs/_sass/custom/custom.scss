@@ -657,3 +657,21 @@ html.search-active {
     transform: none;
   }
 }
+
+// Sidebar brand: logo, name and a small "docs" subscript.
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-logo {
+  width: 3rem;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.brand-sub {
+  margin-left: 0.2em;
+  font-size: 0.6em;
+}

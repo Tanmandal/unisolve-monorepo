@@ -30,6 +30,13 @@ export default function Home() {
     finishLoading,
   } = useDashboardData();
 
+  // The tab title carries the owner's name once it has loaded. The static export only
+  // knows the generic title set in layout.tsx.
+  const ownerName = owner?.name ?? owner?.username;
+  useEffect(() => {
+    if (ownerName) document.title = `${ownerName} · Dev Profile`;
+  }, [ownerName]);
+
   // The tab the user picked. The effective tab is derived, so it can never point at a
   // platform that is not configured. The unified tab comes first and opens by default.
   const [selected, setSelected] = useState<string | null>(null);

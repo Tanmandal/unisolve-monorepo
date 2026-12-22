@@ -8,7 +8,7 @@ import "./globals.css";
 import "../styles/generated/theme.css";
 
 export const metadata: Metadata = {
-  title: "Developer Profile Aggregator",
+  title: "Developer Profile",
   description: "A self-hosted developer profile and coding statistics dashboard.",
 };
 
