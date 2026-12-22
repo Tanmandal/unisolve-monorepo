@@ -64,7 +64,7 @@ A refresh answers `404` for an unsupported platform, `409` for a platform that h
 `RefreshService` decides what happens when a refresh is requested. There is one instance per process.
 
 1. It loads the stored snapshot for the platform. `GistStore` caches loaded snapshots in memory for `DATA_REFRESH_INTERVAL_HOURS`, so repeated refresh requests within that window do not download the Gist again. Writes invalidate the cache. If the snapshot is younger than `DATA_REFRESH_INTERVAL_HOURS` (24 by default), the refresh stops with status `fresh` and scrapes nothing.
-2. Otherwise it runs the adapter. Concurrent requests for the same platform share one scrape.
+2. Otherwise it checks `manifest.json`. If the last attempt failed less than `FAILURE_RETRY_MINUTES` ago (30 by default), it returns `failed` with the recorded error and scrapes nothing. Because the manifest is in the Gist, this cooldown also holds across serverless instances. If there is no cooldown, it runs the adapter. Concurrent requests for the same platform in one process share one scrape, but requests that arrive together at different instances can each start one.
 3. If the adapter raises one of its own errors, or times out, the status is `failed`. The failure is recorded in `manifest.json` as a short name only, and the stored snapshot is left untouched.
 4. If the adapter succeeds, any known secret is scrubbed out of its warnings, because they end up in a public Gist.
 5. `GistStore` then decides whether to keep the result. A complete snapshot is saved (`refreshed`). A partial one is `rejected` unless `ALLOW_PARTIAL_SNAPSHOTS` is on, and a complete snapshot is never replaced by a partial one.

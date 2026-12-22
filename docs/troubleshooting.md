@@ -52,6 +52,9 @@ A number after the name, such as `AuthenticationError (HTTP 403)`, is the reply 
 {: .note }
 When a refresh fails, your existing saved stats are **not** replaced. The dashboard keeps showing them.
 
+{: .note }
+After a failure, UniSolve waits **30 minutes** before trying that platform again, so the same error stays even if you have fixed the cause. No new `Refresh of` line is logged during the wait. To change it, set `FAILURE_RETRY_MINUTES` (`0` turns the wait off), then restart or redeploy.
+
 ## Messages on the dashboard
 
 | What you see | What it means and what to do |

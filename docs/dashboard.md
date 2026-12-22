@@ -47,6 +47,8 @@ If a platform has never been collected, you will see a **Collect snapshot** butt
 
 UniSolve never collects on a schedule. It collects only when someone opens the dashboard or presses one of these buttons, and only if the saved data is old enough. See [How often are my stats updated?]({{ site.baseurl }}{% link privacy-and-faq.md %}#how-often-are-my-stats-updated)
 
+If collecting a platform fails, UniSolve waits 30 minutes by default before trying it again. Pressing the button during that time shows the same error (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})).
+
 If the check fails, a message says "The update check failed" and your saved numbers stay on screen. See [Troubleshooting]({{ site.baseurl }}{% link troubleshooting.md %}), where you can search for the message.
 
 ### Notices
