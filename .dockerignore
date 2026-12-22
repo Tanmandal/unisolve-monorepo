@@ -1,0 +1,19 @@
+.git
+**/node_modules
+**/.next
+**/out
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/*.tsbuildinfo
+**/*.log
+
+# Secrets must never end up in the image
+**/.env
+**/.env.*
+
+apps/backend/tests
+apps/frontend/styles/generated
+bruno
+docs

@@ -1,0 +1,17 @@
+services:
+  unisolve:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_DATA_REFRESH_INTERVAL_HOURS: ${DATA_REFRESH_INTERVAL_HOURS:-24}
+        NEXT_PUBLIC_CACHE_TTL_MINUTES: ${NEXT_PUBLIC_CACHE_TTL_MINUTES:-30}
+        NEXT_PUBLIC_SYNC_CONCURRENCY: ${NEXT_PUBLIC_SYNC_CONCURRENCY:-4}
+    env_file: .env
+    environment:
+      PORT: "8000"
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    volumes:
+      # Profile edits apply without rebuilding the image
+      - ./profile.json:/app/profile.json:ro
+    restart: unless-stopped

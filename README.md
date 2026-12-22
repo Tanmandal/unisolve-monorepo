@@ -96,9 +96,7 @@ The backend API has a Bruno collection with smoke and contract tests. See
 
 ## Hosting
 
-The intended production model is one FastAPI application serving the frontend and API. Hosts that support Python/FastAPI can run this as one application. Vercel also documents FastAPI deployments and static frontend support; its function runtime, build configuration, duration and bundle limits must be tested and documented separately before claiming full compatibility.
-
-Docker support may be added as an optional deployment path. It is not needed for local development.
+UniSolve can run on Vercel (using `vercel.json`), in Docker (`docker compose up -d --build`), or on your own server as one FastAPI app. See the [hosting guide](docs/hosting.md). Docker is not needed for local development.
 
 ## Supported platforms
 
