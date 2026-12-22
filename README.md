@@ -96,7 +96,7 @@ The backend API has a Bruno collection with smoke and contract tests. See
 
 ## Hosting
 
-UniSolve can run on Vercel (using `vercel.json`), in Docker (`docker compose up -d --build`), or on your own server as one FastAPI app. See the [hosting guide](docs/hosting.md). Docker is not needed for local development.
+UniSolve can run on Vercel (using `vercel.json`), in Docker (`docker compose up -d --build`), or on your own server as one FastAPI app. See the [hosting guide](https://sinster23.github.io/unisolve-monorepo/hosting.html). Docker is not needed for local development.
 
 ## Supported platforms
 
