@@ -9,6 +9,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # apps/backend/app/config.py -> repository root
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 ENV_FILE = REPOSITORY_ROOT / ".env"  # absolute: independent of the working directory
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _default_profile_file() -> Path:
+    """profile.json at the repo root; on Vercel only the copy made inside apps/backend exists."""
+    root_file = REPOSITORY_ROOT / "profile.json"
+    return root_file if root_file.is_file() else BACKEND_ROOT / "profile.json"
 
 
 class Settings(BaseSettings):
@@ -75,7 +82,7 @@ class Settings(BaseSettings):
     # Public details about the profile owner, shown at the top of the dashboard. They live in
     # profile.json (committed to the repo). The PROFILE_* variables below are optional
     # per-field overrides that win over the file. Never put secrets in any of them.
-    profile_file: Path = REPOSITORY_ROOT / "profile.json"
+    profile_file: Path = Field(default_factory=_default_profile_file)
     profile_name: str | None = None
     profile_username: str | None = None
     profile_headline: str | None = None

@@ -3,7 +3,8 @@
   "services": {
     "backend": {
       "root": "apps/backend",
-      "framework": "fastapi"
+      "framework": "fastapi",
+      "buildCommand": "cp ../../profile.json ./profile.json"
     },
     "frontend": {
       "root": "apps/frontend",
