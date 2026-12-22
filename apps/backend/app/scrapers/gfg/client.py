@@ -11,9 +11,12 @@ Messages must never contain the password or cookie values.
 """
 
 import asyncio
+import base64
+import logging
 from dataclasses import dataclass
 from datetime import timedelta, timezone
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -26,7 +29,6 @@ from app.scrapers.gfg.exceptions import (
     ResponseParsingError,
 )
 
-HOME_URL = "https://www.geeksforgeeks.org/"
 LOGIN_URL = "https://authapi.geeksforgeeks.org/api-post/sign-in/"
 
 UA = (
@@ -41,16 +43,28 @@ API_HEADERS = {
     "referer": "https://www.geeksforgeeks.org/",
 }
 LOGIN_HEADERS = {
-    **API_HEADERS,
-    "accept": "*/*",
-    "sec-fetch-dest": "empty",
-    "sec-fetch-mode": "cors",
-    "sec-fetch-site": "same-site",
+    **BASE_HEADERS,
+    "accept": "application/json, text/plain, */*",
 }
 HTML_HEADERS = {**BASE_HEADERS, "accept": "text/html,*/*;q=0.8"}
 
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 MAX_TRIES = 3
+_MAX_LOG_BODY = 500
+
+logger = logging.getLogger(__name__)
+
+
+def _safe_response_preview(
+    resp: httpx.Response, secrets: tuple[str, ...] = (), limit: int = _MAX_LOG_BODY
+) -> str:
+    """Single-line, secret-scrubbed snippet of an error response for server logs."""
+    text = " ".join((resp.text or "").split())
+    for secret in sorted((s for s in secrets if s), key=len, reverse=True):
+        text = text.replace(secret, "[redacted]")
+    if len(text) > limit:
+        return text[:limit] + "..."
+    return text
 
 
 # ---- configuration -------------------------------------------------------------
@@ -99,15 +113,20 @@ def parse_cookie_string(raw: str) -> dict[str, str]:
 
 
 def build_login_form(user: str, password: str) -> dict[str, str]:
+    """Form fields used by the GeeksforGeeks Android app (platform=app)."""
     return {
-        "reqType": "Login",
         "user": user,
         "pass": password,
-        "g-recaptcha-response": "",
+        "reqType": "Login",
         "rem": "on",
-        "to": HOME_URL,
-        "server_type": "web",
+        "platform": "app",
     }
+
+
+def build_auth_header(handle: str, auth_token: str) -> str:
+    """Android app Authorization header: 'app#' + base64(handle) + '#' + authToken."""
+    encoded_handle = base64.b64encode(handle.encode("utf-8")).decode("ascii")
+    return f"app#{encoded_handle}#{auth_token}"
 
 
 # ---- client --------------------------------------------------------------------
@@ -129,6 +148,7 @@ class GFGClient:
         )
         self._sem = asyncio.Semaphore(n)
         self._cookies: dict[str, str] = {}
+        self._auth_header: str | None = None
 
     async def __aenter__(self) -> "GFGClient":
         return self
@@ -141,42 +161,69 @@ class GFGClient:
 
     # ---- auth -------------------------------------------------------------------
     async def login(self) -> None:
-        """Establish cookies: GFG_COOKIE if set, otherwise a username/password login."""
+        """Establish auth: GFG_COOKIE if set, otherwise Android APK password login."""
         cfg = self.config
         if cfg.cookie:
             self._cookies = parse_cookie_string(cfg.cookie)
+            self._auth_header = None
             return
         if not (cfg.username and cfg.password):
             raise ConfigurationError(
                 "This request needs GFG credentials. Set GFG_COOKIE, or GFG_USERNAME "
                 "and GFG_PASSWORD."
             )
-        self._cookies = await self._login_with_password(cfg.username, cfg.password)
+        self._cookies, self._auth_header = await self._login_with_password(
+            cfg.username, cfg.password
+        )
 
-    async def _login_with_password(self, user: str, password: str) -> dict[str, str]:
+    async def _login_with_password(self, user: str, password: str) -> tuple[dict[str, str], str]:
         try:
-            r = await self._send("GET", HOME_URL, headers=BASE_HEADERS, authenticated=False)
-            self._raise_for_status(r, "GFG home page")
-            headers = dict(LOGIN_HEADERS)
-            csrf = self._http.cookies.get("csrftoken")
-            if csrf:
-                headers["x-csrftoken"] = csrf
-
-            # Multipart form without filenames, as the browser sends it.
-            files = {k: (None, v) for k, v in build_login_form(user, password).items()}
             r = await self._send(
-                "POST", LOGIN_URL, headers=headers, files=files, authenticated=False
+                "POST",
+                LOGIN_URL,
+                headers=LOGIN_HEADERS,
+                data=build_login_form(user, password),
+                authenticated=False,
             )
-            cookies = {c.name: c.value for c in self._http.cookies.jar}
         finally:
-            self._http.cookies.clear()  # session lives in self._cookies only
+            self._http.cookies.clear()
 
-        if r.status_code in (401, 403) or (r.status_code == 200 and "gfguserName" not in cookies):
+        if r.status_code >= 400:
+            logger.warning(
+                "GFG login failed: status=%s body=%s",
+                r.status_code,
+                _safe_response_preview(r, (user, password)),
+            )
+        if r.status_code in (401, 403):
             raise AuthenticationError("GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD.")
         self._raise_for_status(r, "GFG login")
-        if "gfguserName" not in cookies:
-            raise AuthenticationError("GFG login did not return a session cookie.")
-        return cookies
+
+        try:
+            body = r.json()
+        except ValueError as exc:
+            logger.warning(
+                "GFG login failed: status=%s body=%s",
+                r.status_code,
+                _safe_response_preview(r, (user, password)),
+            )
+            raise ResponseParsingError("GFG login did not return JSON.") from exc
+
+        data = body.get("data") if isinstance(body, dict) else None
+        user_obj = data.get("user") if isinstance(data, dict) else None
+        handle = str(user_obj.get("handle") or "").strip() if isinstance(user_obj, dict) else ""
+        auth_token = str(data.get("authToken") or "").strip() if isinstance(data, dict) else ""
+        ok = bool(body.get("status")) if isinstance(body, dict) else False
+
+        if not (ok and handle and auth_token):
+            logger.warning(
+                "GFG login failed: status=%s body=%s",
+                r.status_code,
+                _safe_response_preview(r, (user, password, auth_token)),
+            )
+            raise AuthenticationError("GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD.")
+
+        cookies = {"gfguserName": f"{handle}%2F{quote(auth_token, safe='')}"}
+        return cookies, build_auth_header(handle, auth_token)
 
     # ---- requests ---------------------------------------------------------------
     def _cookie_header(self) -> str:
@@ -189,13 +236,16 @@ class GFGClient:
         *,
         headers: dict[str, str] | None = None,
         json: Any = None,
-        files: Any = None,
+        data: Any = None,
         authenticated: bool = True,
     ) -> httpx.Response:
         """One request with bounded concurrency and retry on transient failures."""
         hdrs = dict(headers or API_HEADERS)
-        if authenticated and self._cookies:
-            hdrs["cookie"] = self._cookie_header()
+        if authenticated:
+            if self._cookies:
+                hdrs["cookie"] = self._cookie_header()
+            if self._auth_header:
+                hdrs["authorization"] = self._auth_header
 
         last_exc: Exception | None = None
         for attempt in range(1, MAX_TRIES + 1):
@@ -203,7 +253,7 @@ class GFGClient:
             try:
                 async with self._sem:
                     resp = await self._http.request(
-                        method, url, headers=hdrs, json=json, files=files
+                        method, url, headers=hdrs, json=json, data=data
                     )
             except httpx.TimeoutException as exc:
                 last_exc = RequestError("GFG request timed out.")

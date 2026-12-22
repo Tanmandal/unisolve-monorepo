@@ -105,7 +105,7 @@ UniSolve can run on Vercel (using `vercel.json`), in Docker (`docker compose up 
 | Codeforces | Username |
 | CodeChef | Username |
 | LeetCode | Username. A password or browser cookies give the full solved history. |
-| GeeksforGeeks | Username and password |
+| GeeksforGeeks | Username and password (or browser cookie) |
 | CSES | Username and password |
 | NeetCode | A refresh token copied from your browser |
 | Naukri Code360 | Two cookies copied from your browser |
