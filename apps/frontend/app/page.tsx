@@ -34,7 +34,16 @@ export default function Home() {
   // knows the generic title set in layout.tsx.
   const ownerName = owner?.name ?? owner?.username;
   useEffect(() => {
-    if (ownerName) document.title = `${ownerName} · Dev Profile`;
+    if (!ownerName) return;
+    const title = `${ownerName} | Dev Profile`;
+    // Next.js also manages <title>, so put the name back if the generic one returns.
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
   }, [ownerName]);
 
   // The tab the user picked. The effective tab is derived, so it can never point at a
