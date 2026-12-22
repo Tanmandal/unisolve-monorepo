@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     code360_concurrency: int = 8  # max in-flight requests to Code360
     request_timeout: float = 15.0
     data_refresh_interval_hours: float = Field(default=24.0, gt=0)
+    # Minutes to wait before re-scraping a platform whose last attempt failed (0 disables).
+    failure_retry_minutes: float = Field(default=30.0, ge=0)
     # False (default): only COMPLETE scrapes are stored in the Gist; partial scrapes are
     # rejected and never create or replace a snapshot. True: partial scrapes may also be
     # stored (a complete snapshot is never regressed to partial). Useful for platforms

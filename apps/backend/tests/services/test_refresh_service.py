@@ -364,5 +364,35 @@ async def test_registry_factories_build_the_right_adapters():
             assert isinstance(scraper, classes[key])
 
 
+# ---- failure cooldown ------------------------------------------------------------------
+async def test_failed_platform_is_not_rescraped_during_cooldown(service, make_service, adapters, now):
+    async def boom():
+        raise FakeAdapterError("down")
+
+    adapters.behaviour["gfg"] = boom
+    await service.refresh("gfg")
+
+    now[0] += timedelta(minutes=29)
+    again = await make_service().refresh("gfg")  # new instance: state comes from the Gist
+    assert again.status is RefreshStatus.FAILED and again.error == "FakeAdapterError"
+    assert adapters.calls["gfg"] == 1
+
+    now[0] += timedelta(minutes=2)
+    await service.refresh("gfg")
+    assert adapters.calls["gfg"] == 2
+
+
+async def test_force_and_zero_minutes_bypass_cooldown(service, make_service, adapters):
+    async def boom():
+        raise FakeAdapterError("down")
+
+    adapters.behaviour["cses"] = boom
+    await service.refresh("cses")
+    await service.refresh("cses", force=True)
+    off = make_service(settings=Settings(github_token=SecretStr("t"), failure_retry_minutes=0))
+    await off.refresh("cses")
+    assert adapters.calls["cses"] == 3
+
+
 async def _async(value):
     return value

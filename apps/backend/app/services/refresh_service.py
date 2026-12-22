@@ -118,6 +118,7 @@ class RefreshService:
         self._clock = clock
         self._fetch_timeout = fetch_timeout
         self._interval = timedelta(hours=self._settings.data_refresh_interval_hours)
+        self._retry_after = timedelta(minutes=self._settings.failure_retry_minutes)
 
     @property
     def supported_platforms(self) -> tuple[str, ...]:
@@ -163,6 +164,23 @@ class RefreshService:
         existing = await self._load_existing(spec.key)
         if not force and self._fresh(existing):
             return self._fresh_result(spec.key, existing)
+
+        # The manifest lives in the Gist, so the cooldown holds across serverless instances.
+        if not force:
+            entry = (await self._store.load_manifest()).platforms.get(spec.key)
+            if (
+                entry is not None
+                and entry.status == "failed"
+                and entry.last_attempted_at is not None
+                and self._clock() - entry.last_attempted_at < self._retry_after
+            ):
+                return RefreshResult(
+                    spec.key,
+                    RefreshStatus.FAILED,
+                    existing,
+                    "cooling down after a failed attempt",
+                    entry.last_error,
+                )
 
         try:
             data = await self._fetch(spec)
