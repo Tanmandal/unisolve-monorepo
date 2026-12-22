@@ -98,6 +98,40 @@ python -m uvicorn app.main:app --app-dir apps/backend --host 0.0.0.0 --port 3000
 
 Use your host's service manager to keep it running. For HTTPS, put a reverse proxy in front of it. To update, pull the new version, install dependencies again, build and restart.
 
+## Backend and frontend on separate hosts
+
+You can run the Python backend on one host and serve the dashboard page from another. The browser then calls a different address, so each side needs to know about the other.
+
+The examples use `https://api.example.com` for the backend and `https://me.example.com` for the dashboard. Replace them with your own addresses.
+
+1. **Deploy the backend.** Put the repository on the backend host, including `profile.json`. Install `apps/backend/requirements.txt` and add your settings (at least `GITHUB_TOKEN` and your platform accounts).
+2. **Allow the dashboard's address** in the backend's settings, then restart it:
+
+   ```bash
+   CORS_ORIGINS=https://me.example.com
+   ```
+
+3. **Start the backend** from the repository root:
+
+   ```bash
+   python -m uvicorn app.main:app --app-dir apps/backend --host 0.0.0.0 --port 8000
+   ```
+
+4. **Build the dashboard** with the backend's address set. On a static host, add this as a build environment variable:
+
+   ```bash
+   NEXT_PUBLIC_API_BASE_URL=https://api.example.com
+   ```
+
+   From the repository root, the build command is `npm ci && npm run build`.
+5. **Publish** the `apps/frontend/out` folder.
+6. Open the dashboard. If it cannot reach the backend, check the browser console for a CORS error.
+
+- `CORS_ORIGINS` takes the scheme, host and port only, with no path or trailing slash. Separate several addresses with commas. It replaces the default local addresses.
+- Preview deployments have their own addresses, so the backend rejects them unless you list them too.
+- Use HTTPS for the backend if the dashboard uses HTTPS. Browsers block the request otherwise.
+- CORS only limits which web pages can call the backend from a browser. It is not a login.
+
 ## Build-time settings
 
 These are fixed when the dashboard is built, so rebuild or redeploy after changing them.
@@ -107,7 +141,7 @@ These are fixed when the dashboard is built, so rebuild or redeploy after changi
 | `NEXT_PUBLIC_DATA_REFRESH_INTERVAL_HOURS` | `24` | How many hours saved stats count as fresh in the browser. Keep it equal to `DATA_REFRESH_INTERVAL_HOURS`. |
 | `NEXT_PUBLIC_CACHE_TTL_MINUTES` | `30` | How long the browser keeps data before asking again. `0` turns this off. |
 | `NEXT_PUBLIC_SYNC_CONCURRENCY` | `4` | How many platforms are checked at the same time. |
-| `NEXT_PUBLIC_API_BASE_URL` | empty | Leave it empty for all the setups on this page. |
+| `NEXT_PUBLIC_API_BASE_URL` | empty | The backend's address. Set it only when the [backend and frontend are on separate hosts](#backend-and-frontend-on-separate-hosts). |
 
 Where to set them:
 
