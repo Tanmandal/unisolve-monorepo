@@ -1,17 +1,16 @@
 {
-  "name": "Eren Yeage",
-  "username": "eager_99",
-  "headline": "Titan Developer · Competitive eagerist",
-  "bio": "Building things, solving problems, learning every day. Currently into graph algorithms and distributed systems.",
-  "avatar_url": "https://github.com/octocat.png",
+  "name": "Demo Dev",
+  "username": "demo_coder",
+  "headline": "Demo profile · This is how your dashboard could look",
+  "bio": "This is a demo site with a made-up profile. Fork UniSolve and add your own details to build your dashboard.",
+  "avatar_url": "https://api.dicebear.com/9.x/bottts/png?seed=unisolve",
   "banner_url": null,
-  "location": "Bhubaneswar, India",
-  "organization": "Shinzo University",
+  "location": "Localhost, Internet",
+  "organization": "University of Hello World",
   "joined_year": 2024,
   "links": {
-    "github": "https://github.com/octocat",
-    "linkedin": "https://www.linkedin.com/in/aarav-codes",
-    "youtube": "https://www.youtube.com/@aarav-codes",
-    "portfolio": "https://aarav-codes.example.com"
+    "github": "https://github.com/sinster23/unisolve-monorepo",
+    "linkedin": "https://lnkd.in/p/dMYAAPfG",
+    "portfolio": "https://example.com"
   }
 }
