@@ -123,13 +123,13 @@ See [GeeksforGeeks]({{ site.baseurl }}{% link configuration/geeksforgeeks.md %})
 
 | Message | What to do |
 |---------|------------|
-| `This request needs GFG credentials. Set GFG_COOKIE, or GFG_USERNAME and GFG_PASSWORD.` | The login details are missing. Fill in `GFG_USERNAME` and `GFG_PASSWORD`, then restart. |
-| `GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD.` | The email or password is wrong. Try logging in on the GeeksforGeeks website with the same details. |
-| `GFG login did not return a session cookie.` | The login did not complete. Try again later. |
+| `This request needs GFG credentials. Set GFG_COOKIE, or GFG_USERNAME and GFG_PASSWORD.` | The login details are missing. Fill in `GFG_USERNAME` and `GFG_PASSWORD` (or `GFG_COOKIE`), then restart. |
+| `GFG rejected the login; check GFG_USERNAME and GFG_PASSWORD.` | The email/password is wrong or the login was rejected. Try logging in on the GeeksforGeeks website with the same details, or use `GFG_COOKIE`. |
+| `GFG login did not return JSON.` | The login endpoint returned an unexpected non-JSON response. Try again later or use `GFG_COOKIE`. |
 | `GFG returned HTTP 403 for ...; cookies invalid/expired or request blocked.` (also 401) | GeeksforGeeks refused the request. Check your login details and try again later. |
 | `GFG getUserInfo returned no handle; cookies invalid or expired.` | The login is no longer valid. Check your details. |
 | `No GFG credentials configured; the stored GFG data was not modified.` | The login details were removed, so UniSolve left your saved stats alone. Put them back to update. |
-| `No GFG credentials configured: solved_problems is empty, not complete.` | Shown as a note on the dashboard. No login details are set, so the solved list is empty. Fill in `GFG_USERNAME` and `GFG_PASSWORD`. |
+| `No GFG credentials configured: solved_problems is empty, not complete.` | Shown as a note on the dashboard. No login details are set, so the solved list is empty. Fill in `GFG_USERNAME` and `GFG_PASSWORD`, or `GFG_COOKIE`. |
 | `GFG rate limit reached (HTTP 429) for ...` | Wait, or lower `GFG_CONCURRENCY`. |
 
 ### LeetCode

@@ -1,6 +1,6 @@
 # Developer Profile Aggregator
 
-An open-source, self-hostable dashboard that aggregates your coding statistics from Codeforces, CodeChef, LeetCode, GeeksforGeeks, NeetCode, CSES and Naukri Code360, and saves them in a GitHub Gist.
+An open-source, self-hostable dashboard that aggregates your coding statistics from Codeforces, CodeChef, DMOJ, LeetCode, GeeksforGeeks, NeetCode, CSES and Naukri Code360, and saves them in a GitHub Gist.
 
 **Documentation:** https://sinster23.github.io/unisolve-monorepo
 
@@ -104,8 +104,9 @@ UniSolve can run on Vercel (using `vercel.json`), in Docker (`docker compose up 
 |----------|-------------------------|
 | Codeforces | Username |
 | CodeChef | Username |
+| DMOJ | Username (optional API token) |
 | LeetCode | Username. A password or browser cookies give the full solved history. |
-| GeeksforGeeks | Username and password |
+| GeeksforGeeks | Username and password (or browser cookie) |
 | CSES | Username and password |
 | NeetCode | A refresh token copied from your browser |
 | Naukri Code360 | Two cookies copied from your browser |
@@ -115,3 +116,11 @@ A platform is on when its setting is filled in and off when it is blank. GitHub 
 HackerRank is not supported yet: a `HACKERRANK_USERNAME` setting is recognised by the backend, but it has no effect and no scraper exists.
 
 Per-platform setup is in the [documentation](https://sinster23.github.io/unisolve-monorepo).
+
+## Disclaimer
+
+UniSolve is an independent, community-maintained open-source project. It is **not** affiliated with, endorsed by, or sponsored by Codeforces, CodeChef, DMOJ, LeetCode, GeeksforGeeks, CSES, NeetCode, Naukri Code360, GitHub, or any other third-party platform. All product names, logos, and trademarks belong to their respective owners. Please review and comply with each platform's Terms of Service independently before connecting it.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
