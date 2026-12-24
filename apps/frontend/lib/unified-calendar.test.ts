@@ -67,7 +67,15 @@ describe("mergeActivity", () => {
   });
 
   it("ignores zero counts and malformed dates", () => {
-    const merged = mergeActivity([platform("a", { "2026-12-01": 0, nope: 5, "2026-12-02": 1 })]);
+    const merged = mergeActivity([
+      platform("a", {
+        "2026-12-01": 0,
+        "2026-13-01": 5,
+        "2026-02-30": 4,
+        nope: 5,
+        "2026-12-02": 1,
+      }),
+    ]);
     expect(merged?.activity?.daily_counts).toEqual({ "2026-12-02": 1 });
   });
 
@@ -96,5 +104,29 @@ describe("mergeActivity", () => {
     expect(matrix.days).toHaveLength(1);
     expect(matrix.days[0].total).toBe(3);
     expect(matrix.days[0].splitKnown).toBe(false);
+  });
+
+  it("reconciles midnight-shifted days per platform and never borrows verdicts across platforms", () => {
+    const merged = mergeActivity([
+      // Code360-shaped platform: IST calendar day 24, UTC submissions on the 23rd.
+      platform("code360", { "2026-12-23": 1, "2026-12-24": 1 }, [
+        submission("a", "2026-12-23T10:00:00Z", "Accepted"),
+        submission("b", "2026-12-23T20:00:00Z", "Accepted"),
+      ]),
+      // Another platform with volume on the 24th only, no submissions of its own.
+      platform("leetcode", { "2026-12-24": 2 }),
+    ]);
+
+    expect(merged?.activity?.daily_counts).toEqual({ "2026-12-23": 1, "2026-12-24": 3 });
+    const movedOnto24th = merged!.recent_submissions.filter((sub) =>
+      sub.submitted_at?.startsWith("2026-12-24"),
+    );
+    expect(movedOnto24th).toHaveLength(1);
+    const matrix = buildDayMatrix(merged!, Date.parse("2026-12-10T00:00:00Z"));
+    const cells = Object.fromEntries(matrix.days.map((day) => [day.date, day]));
+    // The 24th has volume-only data from LeetCode too, so its split stays unknown rather
+    // than borrowing LeetCode's volume against Code360's verdicts.
+    expect(cells["2026-12-24"]).toMatchObject({ total: 3, splitKnown: false });
+    expect(cells["2026-12-23"]).toMatchObject({ total: 1, splitKnown: true, accepted: 1 });
   });
 });

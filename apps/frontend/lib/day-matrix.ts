@@ -1,7 +1,10 @@
 import { currentRun, isAcceptedStatus, utcDayIndex } from "./derived-stats";
-import type { PlatformData } from "./types";
+import type { PlatformData, Submission } from "./types";
 
 const DAY_MS = 86_400_000;
+
+/** Snapshots whose daily buckets have already been reconciled, so they are not reconciled twice. */
+const reconciledSnapshots = new WeakSet<PlatformData>();
 
 /** One active UTC day on the submission calendar. */
 export interface DayCell {
@@ -36,9 +39,172 @@ function isoDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-function normalizeDateKey(raw: string): string | null {
+export function normalizeDateKey(raw: string): string | null {
   const key = raw.slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(key) ? key : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+  const ms = Date.parse(`${key}T00:00:00Z`);
+  return !Number.isNaN(ms) && isoDay(ms) === key ? key : null;
+}
+
+function dayStartMs(date: string): number {
+  return Date.parse(`${date}T00:00:00Z`);
+}
+
+function shiftDate(date: string, days: number): string {
+  return isoDay(dayStartMs(date) + days * DAY_MS);
+}
+
+interface SubmissionEntry {
+  /** Original submission, kept so the returned snapshot preserves the input objects. */
+  sub: Submission;
+  /** Effective timestamp after any day reassignment. */
+  ms: number;
+}
+
+function collectEntries(submissions: Submission[]): Map<string, SubmissionEntry[]> {
+  const buckets = new Map<string, SubmissionEntry[]>();
+  for (const sub of submissions) {
+    if (!sub.submitted_at) continue;
+    const ms = Date.parse(sub.submitted_at);
+    if (Number.isNaN(ms)) continue;
+    const key = isoDay(ms);
+    const entries = buckets.get(key) ?? [];
+    entries.push({ sub, ms });
+    buckets.set(key, entries);
+  }
+  for (const entries of buckets.values()) entries.sort((a, b) => a.ms - b.ms);
+  return buckets;
+}
+
+function collectCalendar(snapshot: PlatformData): Map<string, number> {
+  const calendar = new Map<string, number>();
+  for (const [raw, count] of Object.entries(snapshot.activity?.daily_counts ?? {})) {
+    const key = normalizeDateKey(raw);
+    if (key && count > 0) calendar.set(key, count);
+  }
+  return calendar;
+}
+
+interface NeighborCandidate {
+  side: "prev" | "next";
+  date: string;
+  /** Only the neighbor's excess submissions (the ones its calendar does not count). */
+  entries: SubmissionEntry[];
+  /** Temporal distance from the deficit day's edge to the nearest movable submission. */
+  gapMs: number;
+}
+
+function neighborCandidates(
+  date: string,
+  calendar: Map<string, number>,
+  buckets: Map<string, SubmissionEntry[]>,
+): NeighborCandidate[] {
+  const startMs = dayStartMs(date);
+  const endMs = startMs + DAY_MS;
+  const candidates: NeighborCandidate[] = [];
+
+  for (const side of ["prev", "next"] as const) {
+    const neighbor = shiftDate(date, side === "prev" ? -1 : 1);
+    const calendarCount = calendar.get(neighbor) ?? 0;
+    const entries = buckets.get(neighbor) ?? [];
+    const excess = Math.max(0, entries.length - calendarCount);
+    if (excess === 0) continue;
+
+    // Previous-day excess is taken from the end of the day (latest submissions), next-day
+    // excess from the beginning (earliest submissions), so what stays matches the calendar.
+    const movable = side === "prev" ? entries.slice(-excess) : entries.slice(0, excess);
+    const edge = side === "prev" ? movable[movable.length - 1] : movable[0];
+    const gapMs = side === "prev" ? Math.abs(startMs - edge.ms) : Math.abs(edge.ms - endMs);
+    candidates.push({ side, date: neighbor, entries: movable, gapMs });
+  }
+
+  // When both neighbors have orphan volume, take from the one whose orphan submissions sit
+  // closest in time to the deficit day. Ties prefer the previous day.
+  candidates.sort((a, b) => a.gapMs - b.gapMs || (a.side === "prev" ? -1 : 1));
+  return candidates;
+}
+
+/**
+ * Reconciles a platform's calendar days with its submission timestamps when a platform
+ * bucketed its calendar in a site timezone (for example IST) while submissions carry UTC
+ * times. A submission just before or after UTC midnight can then appear on the neighboring
+ * calendar day, leaving one day with volume but too few (or no) verdicts and its neighbor
+ * with more verdicts than its own calendar counted.
+ *
+ * For every day with unaccounted volume (calendar total above the submissions seen on it),
+ * oldest first, orphan verdicts are moved in from an adjacent day when one has excess. The
+ * move happens inside this single platform's snapshot only, never across platforms.
+ */
+export function normalizePlatformDays(snapshot: PlatformData): PlatformData {
+  if (reconciledSnapshots.has(snapshot)) return snapshot;
+
+  const calendar = collectCalendar(snapshot);
+  if (calendar.size === 0) {
+    reconciledSnapshots.add(snapshot);
+    return snapshot;
+  }
+
+  const buckets = collectEntries(snapshot.recent_submissions);
+  const deficitDates = [...calendar.keys()]
+    .filter((date) => (buckets.get(date)?.length ?? 0) < (calendar.get(date) ?? 0))
+    .sort();
+  const movedMs = new Map<Submission, number>();
+
+  for (const date of deficitDates) {
+    let need = (calendar.get(date) ?? 0) - (buckets.get(date)?.length ?? 0);
+    if (need <= 0) continue;
+
+    for (const candidate of neighborCandidates(date, calendar, buckets)) {
+      if (need <= 0) break;
+      const take = Math.min(need, candidate.entries.length);
+      if (take <= 0) continue;
+
+      const selected =
+        candidate.side === "prev"
+          ? candidate.entries.slice(-take)
+          : candidate.entries.slice(0, take);
+      const fullEntries = buckets.get(candidate.date) ?? [];
+      const remaining =
+        candidate.side === "prev"
+          ? fullEntries.slice(0, fullEntries.length - take)
+          : fullEntries.slice(take);
+
+      if (remaining.length > 0) buckets.set(candidate.date, remaining);
+      else buckets.delete(candidate.date);
+
+      const target = buckets.get(date) ?? [];
+      for (const entry of selected) {
+        const timeOfDay = entry.ms - dayStartMs(isoDay(entry.ms));
+        const newMs = dayStartMs(date) + timeOfDay;
+        target.push({ sub: entry.sub, ms: newMs });
+        movedMs.set(entry.sub, newMs);
+      }
+      target.sort((a, b) => a.ms - b.ms);
+      buckets.set(date, target);
+      need -= take;
+    }
+  }
+
+  if (movedMs.size === 0) {
+    reconciledSnapshots.add(snapshot);
+    return snapshot;
+  }
+
+  const normalized: PlatformData = {
+    ...snapshot,
+    recent_submissions: snapshot.recent_submissions.map((sub) => {
+      const ms = movedMs.get(sub);
+      return ms === undefined ? sub : { ...sub, submitted_at: new Date(ms).toISOString() };
+    }),
+  };
+  reconciledSnapshots.add(normalized);
+  return normalized;
+}
+
+/** Marks a snapshot whose per-platform days were already normalized (e.g. a merged one). */
+export function markDaysNormalized(snapshot: PlatformData): PlatformData {
+  reconciledSnapshots.add(snapshot);
+  return snapshot;
 }
 
 /**
@@ -50,8 +216,9 @@ function normalizeDateKey(raw: string): string | null {
  * guessed, so a half-covered day never shows a misleading pass rate.
  */
 export function buildDayMatrix(snapshot: PlatformData, nowMs: number = Date.now()): DayMatrix {
+  const normalized = normalizePlatformDays(snapshot);
   const seen = new Map<string, { accepted: number; failed: number }>();
-  for (const submission of snapshot.recent_submissions) {
+  for (const submission of normalized.recent_submissions) {
     if (!submission.submitted_at) continue;
     const ms = Date.parse(submission.submitted_at);
     if (Number.isNaN(ms)) continue;
@@ -62,11 +229,7 @@ export function buildDayMatrix(snapshot: PlatformData, nowMs: number = Date.now(
     seen.set(key, entry);
   }
 
-  const calendar = new Map<string, number>();
-  for (const [raw, count] of Object.entries(snapshot.activity?.daily_counts ?? {})) {
-    const key = normalizeDateKey(raw);
-    if (key && count > 0) calendar.set(key, count);
-  }
+  const calendar = collectCalendar(normalized);
 
   const source = calendar.size > 0 ? "calendar" : "submissions";
   const keys = [...new Set([...calendar.keys(), ...seen.keys()])].sort();

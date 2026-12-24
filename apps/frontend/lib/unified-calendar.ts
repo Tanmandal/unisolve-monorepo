@@ -1,6 +1,5 @@
+import { markDaysNormalized, normalizeDateKey, normalizePlatformDays } from "./day-matrix";
 import type { ActivityCalendar, PlatformData, PlatformStatistics, Submission } from "./types";
-
-const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const NO_STATISTICS: PlatformStatistics = {
   total_solved: null,
@@ -30,11 +29,14 @@ export function mergeActivity(snapshots: PlatformData[]): PlatformData | null {
   const submissions: Submission[] = [];
 
   for (const snapshot of snapshots) {
-    for (const [raw, count] of Object.entries(snapshot.activity?.daily_counts ?? {})) {
-      const key = raw.slice(0, 10);
-      if (count > 0 && DAY_KEY.test(key)) counts[key] = (counts[key] ?? 0) + count;
+    // Normalize each platform's midnight-shifted days on its own snapshot first; different
+    // platforms can bucket days in different timezones, so they must not borrow from each other.
+    const normalized = normalizePlatformDays(snapshot);
+    for (const [raw, count] of Object.entries(normalized.activity?.daily_counts ?? {})) {
+      const key = normalizeDateKey(raw);
+      if (count > 0 && key) counts[key] = (counts[key] ?? 0) + count;
     }
-    submissions.push(...snapshot.recent_submissions);
+    submissions.push(...normalized.recent_submissions);
   }
 
   if (Object.keys(counts).length === 0 && submissions.length === 0) return null;
@@ -49,7 +51,7 @@ export function mergeActivity(snapshots: PlatformData[]): PlatformData | null {
   };
 
   const first = snapshots[0];
-  return {
+  return markDaysNormalized({
     platform: "unified",
     username: "all platforms",
     profile_url: null,
@@ -59,5 +61,5 @@ export function mergeActivity(snapshots: PlatformData[]): PlatformData | null {
     recent_submissions: submissions,
     activity,
     metadata: first.metadata,
-  };
+  });
 }
