@@ -1633,6 +1633,7 @@ a.dashboard-header__username:hover {
   }
 
   .loading-screen {
+    min-height: calc(100dvh - 200px);
     padding-top: 64px;
   }
 
