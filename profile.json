@@ -1,16 +1,17 @@
 {
-  "name": "Demo Dev",
-  "username": "demo_coder",
-  "headline": "Demo profile · This is how your dashboard could look",
-  "bio": "This is a demo site with a made-up profile. Fork UniSolve and add your own details to build your dashboard.",
-  "avatar_url": "https://api.dicebear.com/9.x/bottts/png?seed=unisolve",
+  "name": "Tanmay Mandal",
+  "username": "tanmandal",
+  "headline": "Full-Stack Developer · Competitive Programmer",
+  "bio": "Building with Java, Python, FastAPI, and Next.js. SDE Intern at LG Soft India, and always down to crack a good problem.",
+  "avatar_url": "https://avatars.githubusercontent.com/u/93572359",
   "banner_url": null,
-  "location": "Localhost, Internet",
-  "organization": "University of Hello World",
-  "joined_year": 2024,
+  "location": "Bhubaneswar, India",
+  "organization": "KIIT",
+  "joined_year": 2023,
   "links": {
-    "github": "https://github.com/sinster23/unisolve-monorepo",
-    "linkedin": "https://lnkd.in/p/dMYAAPfG",
-    "portfolio": "https://example.com"
+    "github": "https://github.com/tanmandal",
+    "linkedin": "https://www.linkedin.com/in/tanmandal",
+    "youtube": null,
+    "portfolio": "https://tanmay.qzz.io"
   }
 }
