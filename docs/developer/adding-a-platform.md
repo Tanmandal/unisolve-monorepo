@@ -25,7 +25,7 @@ You do not register an adapter by hand. `services/registry.py` looks at every pa
 - The package's `__init__.py` exports a class whose name ends in `Scraper`.
 - Its `exceptions.py` defines at least one exception that inherits **directly** from `Exception`. This is the adapter's base error.
 
-If a package has no `Scraper` class it is skipped quietly. That is why `app/scrapers/hackerrank` is not part of the product yet: it holds placeholder files only. If a package has a `Scraper` class but no base error, building the registry raises an `ImportError`.
+If a package has no `Scraper` class it is skipped quietly. If a package has a `Scraper` class but no base error, building the registry raises an `ImportError`.
 
 ## Steps
 

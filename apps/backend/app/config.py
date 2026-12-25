@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     # Optional DMOJ API token (Edit profile page on dmoj.ca). Blank = public requests.
     dmoj_token: SecretStr | None = None
     hackerrank_username: str | None = None
+    hackerrank_password: SecretStr | None = None
+    hackerrank_concurrency: int = 8  # max in-flight requests to HackerRank
     # GeeksforGeeks: either a raw browser cookie string (gfg_cookie), or
     # gfg_username + gfg_password. The cookie wins when both are set.
     # NeetCode: a Firebase refresh token (long-lived) or ID token (~1 h). The web app
@@ -179,14 +181,27 @@ class Settings(BaseSettings):
 
     @property
     def has_hackerrank_username(self) -> bool:
-        """True when HACKERRANK_USERNAME is set. Its API is public; there are no
-        credentials to check."""
+        """True when HACKERRANK_USERNAME is set. The profile and challenge APIs are
+        public; submissions need credentials (see has_hackerrank_credentials)."""
         return bool(self.hackerrank_username and self.hackerrank_username.strip())
+
+    @property
+    def has_hackerrank_credentials(self) -> bool:
+        """True when username and password are both present. Says nothing about
+        validity: that is only known once a login is attempted."""
+        return bool(
+            self.hackerrank_username
+            and self.hackerrank_username.strip()
+            and self.hackerrank_password is not None
+            and self.hackerrank_password.get_secret_value().strip()
+        )
 
     def is_platform_configured(self, platform: str) -> bool:
         """True when the platform has a username or credentials set in the environment."""
         if platform == "leetcode":
             return self.has_leetcode_credentials
+        if platform == "hackerrank":
+            return self.has_hackerrank_credentials
         username = getattr(self, f"{platform}_username", None)
         if username and username.strip():
             return True

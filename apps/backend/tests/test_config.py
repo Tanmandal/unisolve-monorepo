@@ -59,6 +59,28 @@ def test_code360_not_configured_when_either_cookie_missing():
     assert s.is_platform_configured("code360") is False
 
 
+def test_hackerrank_needs_username_and_password_for_credentials():
+    s = Settings(
+        github_token=SecretStr("t"),
+        hackerrank_username="hr",
+        hackerrank_password=SecretStr("pw"),
+        _env_file=None,
+    )
+    assert s.has_hackerrank_credentials is True
+    assert s.is_platform_configured("hackerrank") is True
+
+    username_only = Settings(
+        github_token=SecretStr("t"), hackerrank_username="hr", _env_file=None
+    )
+    assert username_only.has_hackerrank_credentials is False
+    assert username_only.is_platform_configured("hackerrank") is False
+
+    s = Settings(
+        github_token=SecretStr("t"), hackerrank_password=SecretStr("pw"), _env_file=None
+    )
+    assert s.is_platform_configured("hackerrank") is False
+
+
 def test_leetcode_configured_by_credentials_alone():
     # LEETCODE_USERNAME is optional: without it the handle is detected from the
     # session, so cookies alone must mark the platform configured.
