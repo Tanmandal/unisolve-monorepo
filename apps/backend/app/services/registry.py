@@ -2,8 +2,8 @@
 
 Every package under app/scrapers is discovered automatically. A package is registered
 when its folder name is used as the platform key, it exports a `<Name>Scraper` class,
-and `exceptions.py` defines a `<Name>Error` base exception. `hackerrank` has neither,
-so it is skipped until implemented.
+and `exceptions.py` defines a `<Name>Error` base exception. Packages without both are
+skipped.
 """
 
 import importlib

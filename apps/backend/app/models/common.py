@@ -5,6 +5,7 @@ Nothing in this module may reference a specific platform's field names.
 
 from datetime import date
 from enum import StrEnum
+from typing import Any
 
 from pydantic import AwareDatetime, BaseModel, Field, HttpUrl, computed_field
 
@@ -111,6 +112,10 @@ class PlatformData(BaseModel):
     username: str
     profile_url: HttpUrl | None = None
     fetched_at: AwareDatetime
+    # Adapter-specific resume key for incremental crawls (omitted when unused).
+    incremental_key: dict[str, Any] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     statistics: PlatformStatistics = Field(default_factory=PlatformStatistics)
     solved_problems: list[SolvedProblem] = Field(default_factory=list)
     recent_submissions: list[Submission] = Field(default_factory=list)
