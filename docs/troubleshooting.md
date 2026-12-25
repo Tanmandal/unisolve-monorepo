@@ -175,6 +175,19 @@ See [Code360]({{ site.baseurl }}{% link configuration/code360.md %}).
 | `Code360 auth details returned no profile uuid; cookies invalid.` | Copy fresh cookies. |
 | `Code360 rate limit reached (HTTP 429) for ...` | Wait, or lower `CODE360_CONCURRENCY`. |
 
+### HackerRank
+
+See [HackerRank]({{ site.baseurl }}{% link configuration/hackerrank.md %}).
+
+| Message | What to do |
+|---------|------------|
+| `This request needs HackerRank credentials. Set HACKERRANK_USERNAME and HACKERRANK_PASSWORD in the root .env file.` | One or both lines are blank. Fill in both and restart. |
+| `HackerRank rejected the login; check HACKERRANK_USERNAME and HACKERRANK_PASSWORD.` | The username or password is wrong. Try logging in on the HackerRank website with the same details. |
+| `HackerRank rejected the session; check HACKERRANK_USERNAME and HACKERRANK_PASSWORD.` or `HackerRank session was rejected or expired.` | HackerRank refused the session (HTTP 401/403 or a redirect to the login page). Check your credentials and try again later. |
+| `HackerRank login page rate limit or block (HTTP ...).` (also `login` / `dashboard check`) or `HackerRank rate limit or outage (HTTP ...).` | HackerRank/Akamai limited or blocked the request (HTTP 403/429/503). Wait and try again, or lower `HACKERRANK_CONCURRENCY`. |
+| `HackerRank login page did not contain a CSRF token.` | HackerRank may have changed its login page or blocked the request. Try again later; report it if it keeps happening. |
+| `No HackerRank credentials configured: solved_problems is empty, not complete.` | Shown as a note on the dashboard. No login details are set, so the solved list is empty. Fill in `HACKERRANK_USERNAME` and `HACKERRANK_PASSWORD`. |
+
 ### Messages that appear for every platform
 
 | Message | What to do |

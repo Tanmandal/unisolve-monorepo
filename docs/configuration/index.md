@@ -46,9 +46,7 @@ GITHUB_TOKEN=ghp_abc123...
 | [CSES]({{ site.baseurl }}{% link configuration/cses.md %}) | Username and password | Easy |
 | [NeetCode]({{ site.baseurl }}{% link configuration/neetcode.md %}) | A token copied from your browser | Harder |
 | [Naukri Code360]({{ site.baseurl }}{% link configuration/code360.md %}) | Two cookies copied from your browser | Harder |
-
-{: .note }
-HackerRank is not supported yet. The backend recognises a `HACKERRANK_USERNAME` setting, but it is not in `.env.example`, and setting it has no effect: nothing is collected and no tab appears.
+| [HackerRank]({{ site.baseurl }}{% link configuration/hackerrank.md %}) | Username and password | Easy |
 
 A platform is **on** when you fill in its setting, and **off** when it is blank. You can connect all of them or just one.
 
