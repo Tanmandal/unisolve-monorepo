@@ -54,6 +54,7 @@ const CANONICAL_TOPIC_ALIASES: Record<string, readonly string[]> = {
   "Game Theory": ["game theory", "games", "nim"],
   Flow: ["flow", "flows", "max flow", "network flow"],
   "Meet in the Middle": ["meet in the middle"],
+  "Z Algorithm": ["z algorithm", "z function"],
 };
 
 const NON_PLURAL_WORDS = new Set([
@@ -79,7 +80,7 @@ const NON_PLURAL_WORDS = new Set([
   "bitwise",
 ]);
 
-const TOPIC_NOISE_SUFFIX_RE = /\s+(?:and similar|algorithms?|problems?)$/g;
+const TOPIC_NOISE_SUFFIX_RE = /\s+and similar$/g;
 const SEPARATOR_RE = /[-_/.,]+/g;
 const MULTI_SPACE_RE = /\s+/g;
 
@@ -224,7 +225,7 @@ function fuzzyMatchTopic(singularPhrase: string): string | null {
 }
 
 function titleCase(text: string): string {
-  return text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+  return text.replace(/(?:^|\s)[a-z]/g, (match) => match.toUpperCase());
 }
 
 const TOPIC_CACHE_LIMIT = 2000;
