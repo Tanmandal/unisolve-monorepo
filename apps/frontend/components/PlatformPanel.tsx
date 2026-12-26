@@ -1,5 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
+import {
+  useBackgroundLanguageGrouping,
+  useBackgroundTopicGrouping,
+} from "@/lib/use-background-grouping";
 import type { PlatformState } from "@/lib/use-dashboard-data";
 import { deriveDashboardStats } from "@/lib/derived-stats";
 import { fallbackAnalyticsFor } from "@/lib/fallback-analytics-cache";
@@ -43,6 +48,16 @@ interface PlatformPanelProps {
  * successful data, so switching tabs is instant and makes no request.
  */
 export default function PlatformPanel({ platform, state, onRefresh }: PlatformPanelProps) {
+  const snapshot = state?.snapshot ?? null;
+  const analyticsSnapshots = useMemo(
+    () => (snapshot ? [withFallbackAnalytics(snapshot, fallbackAnalyticsFor(snapshot))] : []),
+    [snapshot],
+  );
+  // Two independent background loops off the main render pass: values render immediately
+  // and auto-update as each loop resolves groups.
+  const { normalize: normalizeTopic } = useBackgroundTopicGrouping(analyticsSnapshots);
+  const { normalize: normalizeLanguage } = useBackgroundLanguageGrouping(analyticsSnapshots);
+
   if (!platform) {
     return (
       <EmptyState
@@ -52,7 +67,6 @@ export default function PlatformPanel({ platform, state, onRefresh }: PlatformPa
     );
   }
 
-  const snapshot = state?.snapshot ?? null;
   const error = state?.error ?? null;
   const refreshing = state?.refreshing ?? false;
 
@@ -79,13 +93,8 @@ export default function PlatformPanel({ platform, state, onRefresh }: PlatformPa
   const stats = deriveDashboardStats(snapshot);
   const difficultyNote = difficultyNoteFor(snapshot.platform, stats.difficulty?.counted ?? false);
   const firstAccepted = firstAcceptedView([snapshot]);
-  // Derived from the snapshot already loaded (or restored from the client cache), exactly as
-  // the unified tab does it: no request. When the platform's own language/topic stats are
-  // empty they are rebuilt from recent_submissions (cached per snapshot); stats the platform
-  // did supply are never replaced. The stored snapshot itself is left untouched.
-  const analyticsSnapshot = withFallbackAnalytics(snapshot, fallbackAnalyticsFor(snapshot));
-  const topics = mergeTopics([analyticsSnapshot]);
-  const languageRows = languageShares(mergeLanguages([analyticsSnapshot]));
+  const topics = mergeTopics(analyticsSnapshots, normalizeTopic);
+  const languageRows = languageShares(mergeLanguages(analyticsSnapshots, normalizeLanguage));
   const notices = [
     ...metadata.failed_sections.map((section) => `Could not load: ${section}`),
     ...metadata.warnings,

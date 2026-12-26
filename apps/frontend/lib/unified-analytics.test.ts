@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  canonicalTopic,
   languageFamily,
   languageShares,
   mergeLanguages,
   mergeTopics,
   recentActivity,
+  topicSearchKeywords,
 } from "./unified-analytics";
 import type { PlatformData, Submission } from "./types";
 
@@ -59,24 +61,104 @@ function submission(title: string, at: string | null, status: string, language: 
 }
 
 describe("languageFamily", () => {
-  it("folds platform-specific names into one family", () => {
+  it("folds platform-specific names into one family while keeping C, C#, C++, Objective-C distinct", () => {
     expect(languageFamily("GNU C++17 (64)")).toBe("C++");
     expect(languageFamily("cpp")).toBe("C++");
+    expect(languageFamily("g++17")).toBe("C++");
+    expect(languageFamily("clang++20")).toBe("C++");
+    expect(languageFamily("C#")).toBe("C#");
+    expect(languageFamily("csharp")).toBe("C#");
+    expect(languageFamily("c_sharp")).toBe("C#");
+    expect(languageFamily("Mono C#")).toBe("C#");
+    expect(languageFamily("GNU C11")).toBe("C");
+    expect(languageFamily("Clang C")).toBe("C");
+    expect(languageFamily("C99 strict")).toBe("C");
+    expect(languageFamily("C (gcc 9.2)")).toBe("C");
+    expect(languageFamily("c")).toBe("C");
+    expect(languageFamily("Objective-C")).toBe("Objective-C");
+    expect(languageFamily("objectivec")).toBe("Objective-C");
     expect(languageFamily("Python 3")).toBe("Python");
     expect(languageFamily("PyPy 3-64")).toBe("Python");
+    expect(languageFamily("PYTH 3.6")).toBe("Python");
     expect(languageFamily("python3")).toBe("Python");
     expect(languageFamily("Java 21")).toBe("Java");
     expect(languageFamily("JavaScript")).toBe("JavaScript");
+    expect(languageFamily("js")).toBe("JavaScript");
+    expect(languageFamily("ts")).toBe("TypeScript");
+    expect(languageFamily("Go 1.21")).toBe("Go");
+    expect(languageFamily("Golang")).toBe("Go");
     expect(languageFamily("Kotlin 1.9")).toBe("Kotlin");
-    expect(languageFamily("GNU C11")).toBe("C");
-    expect(languageFamily("c")).toBe("C");
+  });
+  it("recognises names with attached versions or prefixes", () => {
+    expect(languageFamily("pythondata")).toBe("Python");
+    expect(languageFamily("CPython 3.8")).toBe("Python");
+    expect(languageFamily("PHP8.1")).toBe("PHP");
+    expect(languageFamily("swift5")).toBe("Swift");
+    expect(languageFamily("kotlin1.9")).toBe("Kotlin");
+    expect(languageFamily("scala3")).toBe("Scala");
+    expect(languageFamily("ruby3")).toBe("Ruby");
+    expect(languageFamily("rust2021")).toBe("Rust");
+    expect(languageFamily("node20")).toBe("JavaScript");
+    expect(languageFamily("TypeScript5")).toBe("TypeScript");
   });
   it("keeps unknown names as written", () => {
     expect(languageFamily(" MySQL ")).toBe("MySQL");
   });
 });
 
+describe("canonicalTopic", () => {
+  it("unifies abbreviations, spacing/punctuation, plurals, and common typos across topics", () => {
+    expect(canonicalTopic("dfs")).toBe("Depth-First Search");
+    expect(canonicalTopic("dfs and similar")).toBe("Depth-First Search");
+    expect(canonicalTopic("depth first search")).toBe("Depth-First Search");
+    expect(canonicalTopic("depth-first search")).toBe("Depth-First Search");
+    expect(canonicalTopic("depth_first_search")).toBe("Depth-First Search");
+    expect(canonicalTopic("deapth-first search")).toBe("Depth-First Search");
+
+    expect(canonicalTopic("bfs")).toBe("Breadth-First Search");
+    expect(canonicalTopic("bredth first search")).toBe("Breadth-First Search");
+    expect(canonicalTopic("dyanmic programming")).toBe("Dynamic Programming");
+    expect(canonicalTopic("two-pointers")).toBe("Two Pointers");
+    expect(canonicalTopic("two_pointers")).toBe("Two Pointers");
+    expect(canonicalTopic("disjoint-set-union")).toBe("Union Find");
+    expect(canonicalTopic("segment trees")).toBe("Segment Tree");
+    expect(canonicalTopic("matrices")).toBe("Matrix");
+    expect(canonicalTopic("game_theory")).toBe("Game Theory");
+  });
+
+  it("never falsely merges distinct short topics or acronyms", () => {
+    expect(canonicalTopic("dfs")).not.toBe(canonicalTopic("bfs"));
+    expect(canonicalTopic("trees")).toBe("Tree");
+    expect(canonicalTopic("tries")).toBe("Trie");
+  });
+
+  it("exposes alias keywords for searchable filters", () => {
+    expect(topicSearchKeywords("Depth-First Search")).toContain("dfs");
+  });
+});
+
 describe("mergeTopics", () => {
+  it("counts a problem once when two of its tags share a group", () => {
+    const snapshot = platform("leetcode", { topics: { Stack: 3, "Monotonic Stack": 2 } });
+    snapshot.solved_problems = [["Stack", "Monotonic Stack"], ["Stack"]].map((topics, index) => ({
+      problem_id: String(index),
+      title: `Problem ${index}`,
+      problem_url: null,
+      difficulty: "easy",
+      last_submitted_at: null,
+      first_submitted_at: null,
+      topics,
+    }));
+
+    // 3 + 2, minus the one listed problem that carries both tags.
+    expect(mergeTopics([snapshot])).toEqual([{ label: "Stack", count: 4 }]);
+  });
+
+  it("keeps implementation separate from simulation", () => {
+    expect(canonicalTopic("implementation")).toBe("Implementation");
+    expect(canonicalTopic("simulation")).toBe("Simulation");
+  });
+
   it("adds counts across platforms and maps well-known tags to one name", () => {
     const merged = mergeTopics([
       platform("codeforces", { topics: { dp: 10, graphs: 4, "very odd tag": 1 } }),

@@ -6,6 +6,7 @@ import styles from "./ThemedSelect.module.css";
 export interface ThemedSelectOption<T extends string> {
   value: T;
   label: string;
+  keywords?: string[];
 }
 
 interface ThemedSelectProps<T extends string> {
@@ -53,7 +54,11 @@ export function ThemedSelect<T extends string>({
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!searchable || needle === "") return options;
-    return options.filter((option) => option.label.toLowerCase().includes(needle));
+    return options.filter(
+      (option) =>
+        option.label.toLowerCase().includes(needle) ||
+        option.keywords?.some((keyword) => keyword.toLowerCase().includes(needle)),
+    );
   }, [options, query, searchable]);
 
   const selectedIndex = Math.max(
