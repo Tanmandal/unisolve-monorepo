@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     cses_username: str | None = None
     cses_password: SecretStr | None = None
     codeforces_username: str | None = None
+    atcoder_username: str | None = None
     github_token: SecretStr | None = None
     github_username: str | None = None
     github_gist_id: str | None = None
@@ -166,6 +167,12 @@ class Settings(BaseSettings):
         """True when CODEFORCES_USERNAME is set. Its API is public; there are no
         credentials to check."""
         return bool(self.codeforces_username and self.codeforces_username.strip())
+
+    @property
+    def has_atcoder_username(self) -> bool:
+        """True when ATCODER_USERNAME is set. Its API is public; there are no
+        credentials to check."""
+        return bool(self.atcoder_username and self.atcoder_username.strip())
 
     @property
     def has_codechef_username(self) -> bool:

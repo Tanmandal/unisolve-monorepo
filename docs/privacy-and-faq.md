@@ -88,7 +88,7 @@ Here are the usual reasons:
 - **Days are counted in UTC.** A submission late at night in your timezone can land on the next day.
 - **Only part of your data was collected.** A **Partial data** box above the numbers means some sections failed, often because a platform limited the requests. Try again later.
 - **LeetCode with only a username gives limited data.** The full solved list needs a password or cookies.
-- **Difficulty is grouped differently on Codeforces.** It has no easy, medium and hard labels, so UniSolve groups by rating. See [Using the dashboard]({{ site.baseurl }}{% link dashboard.md %}).
+- **Difficulty is grouped differently on Codeforces, AtCoder and DMOJ.** They have no easy, medium and hard labels, so UniSolve groups Codeforces by rating, AtCoder by estimated difficulty and DMOJ by points. See [Using the dashboard]({{ site.baseurl }}{% link dashboard.md %}).
 
 If a number is still wrong, open an issue on the [project page](https://github.com/sinster23/unisolve-monorepo/issues). Say which platform it is, and what you expected and what you see.
 

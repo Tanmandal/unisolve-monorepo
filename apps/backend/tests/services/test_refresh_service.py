@@ -12,6 +12,8 @@ import pytest
 from pydantic import SecretStr
 
 from app.config import Settings
+from app.scrapers.atcoder import AtCoderScraper
+from app.scrapers.atcoder.exceptions import AtCoderError
 from app.scrapers.code360 import Code360Scraper
 from app.scrapers.code360.exceptions import Code360Error
 from app.scrapers.codechef import CodeChefScraper
@@ -39,7 +41,7 @@ from app.services import (
 )
 from tests.storage.helpers import data
 
-PLATFORMS = ("leetcode", "codechef", "codeforces", "cses", "dmoj", "gfg", "neetcode", "code360", "hackerrank")
+PLATFORMS = ("leetcode", "codechef", "codeforces", "atcoder", "cses", "dmoj", "gfg", "neetcode", "code360", "hackerrank")
 GIST_ID = "g1"
 
 
@@ -188,7 +190,7 @@ async def test_only_requested_platform_is_scraped(service, adapters, fake):
     assert set(fake.gists[GIST_ID]["files"]) == {"manifest.json", "codechef.json"}
 
 
-@pytest.mark.parametrize("bad", ["atcoder", "geeksforgeeks", "../x", "", "LeetCode"])
+@pytest.mark.parametrize("bad", ["geeksforgeeks", "../x", "", "LeetCode"])
 async def test_unsupported_platform_rejected_before_any_io(service, adapters, fake, bad):
     with pytest.raises(UnsupportedPlatformError):
         await service.refresh(bad)
@@ -347,8 +349,8 @@ def test_registry_has_the_implemented_adapters():
     assert set(registry) == set(PLATFORMS)
     expected = {
         "leetcode": LeetCodeError, "codechef": CodeChefError, "codeforces": CodeforcesError,
-        "cses": CSESError, "dmoj": DmojError, "gfg": GFGError, "neetcode": NeetCodeError,
-        "code360": Code360Error, "hackerrank": HackerRankError,
+        "atcoder": AtCoderError, "cses": CSESError, "dmoj": DmojError, "gfg": GFGError,
+        "neetcode": NeetCodeError, "code360": Code360Error, "hackerrank": HackerRankError,
     }
     for key, base in expected.items():
         assert registry[key].error_types == (base,)
@@ -358,8 +360,8 @@ async def test_registry_factories_build_the_right_adapters():
     settings = Settings(github_token=SecretStr("t"))
     classes = {
         "leetcode": LeetCodeScraper, "codechef": CodeChefScraper, "codeforces": CodeforcesScraper,
-        "cses": CSESScraper, "dmoj": DmojScraper, "gfg": GFGScraper, "neetcode": NeetCodeScraper,
-        "code360": Code360Scraper, "hackerrank": HackerRankScraper,
+        "atcoder": AtCoderScraper, "cses": CSESScraper, "dmoj": DmojScraper, "gfg": GFGScraper,
+        "neetcode": NeetCodeScraper, "code360": Code360Scraper, "hackerrank": HackerRankScraper,
     }
     for key, spec in build_registry().items():
         async with spec.factory(settings) as scraper:
