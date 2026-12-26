@@ -154,7 +154,11 @@ describe("mergeTopics", () => {
     expect(mergeTopics([snapshot])).toEqual([{ label: "Stack", count: 4 }]);
   });
 
-  it("keeps implementation separate from simulation", () => {
+  it("keeps named algorithm/problem tags intact instead of stripping them down", () => {
+    expect(canonicalTopic("Z-Algorithm")).toBe("Z Algorithm");
+    expect(canonicalTopic("Z Algorithm")).toBe("Z Algorithm");
+    expect(canonicalTopic("Kadane's Algorithm")).toBe("Kadane's Algorithm");
+    expect(canonicalTopic("Knapsack Problem")).toBe("Knapsack Problem");
     expect(canonicalTopic("implementation")).toBe("Implementation");
     expect(canonicalTopic("simulation")).toBe("Simulation");
   });
