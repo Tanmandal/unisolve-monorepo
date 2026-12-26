@@ -12,6 +12,11 @@ import {
   type SubmissionFilters,
 } from "@/lib/submissions";
 import type { Difficulty, PlatformData } from "@/lib/types";
+import { languageSearchKeywords, topicSearchKeywords } from "@/lib/unified-analytics";
+import {
+  useBackgroundLanguageGrouping,
+  useBackgroundTopicGrouping,
+} from "@/lib/use-background-grouping";
 import { isHttpUrl } from "./RecentActivity";
 import styles from "./SubmissionsPage.module.css";
 import { ThemedSelect, type ThemedSelectOption } from "./ThemedSelect";
@@ -19,6 +24,7 @@ import { ThemedSelect, type ThemedSelectOption } from "./ThemedSelect";
 const ALL = "__all__";
 const PAGE_SIZE = 50;
 const MAX_TOPIC_CHIPS = 3;
+const MAX_DROPDOWN_ENTRIES = 6;
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   easy: "Easy",
@@ -46,8 +52,19 @@ const DIFFICULTY_OPTIONS: Array<ThemedSelectOption<string>> = [
   { value: "unknown", label: "Unclassified" },
 ];
 
-function withAll(label: string, values: string[]): Array<ThemedSelectOption<string>> {
-  return [{ value: ALL, label }, ...values.map((value) => ({ value, label: value }))];
+function withAll(
+  label: string,
+  values: string[],
+  keywordsFor?: (value: string) => string[],
+): Array<ThemedSelectOption<string>> {
+  return [
+    { value: ALL, label },
+    ...values.map((value) => ({
+      value,
+      label: value,
+      keywords: keywordsFor ? keywordsFor(value) : undefined,
+    })),
+  ];
 }
 
 export interface SubmissionsPageProps {
@@ -65,20 +82,45 @@ export default function SubmissionsPage({ snapshots, onBack }: SubmissionsPagePr
   const [order, setOrder] = useState<SortOrder>("newest");
   const [shown, setShown] = useState(PAGE_SIZE);
 
-  const allRows = useMemo(() => buildSubmissionRows(snapshots), [snapshots]);
+  // Two independent background loops off the main render pass: rows and filters render
+  // immediately with raw values and auto-update as grouping finishes in the background.
+  const { groupedMap: topicMap, normalize: normalizeTopic } = useBackgroundTopicGrouping(snapshots);
+  const { groupedMap: languageMap, normalize: normalizeLanguage } =
+    useBackgroundLanguageGrouping(snapshots);
+
+  const activeLanguage = language === ALL ? ALL : (languageMap[language] ?? language);
+  const activeTopic = topic === ALL ? ALL : (topicMap[topic] ?? topic);
+
+  const allRows = useMemo(
+    () => buildSubmissionRows(snapshots, { normalizeTopic, normalizeLanguage }),
+    [snapshots, normalizeTopic, normalizeLanguage],
+  );
   const options = useMemo(() => filterOptions(allRows), [allRows]);
+
+  const platformOptions = useMemo(
+    () => withAll("All platforms", options.platforms),
+    [options.platforms],
+  );
+  const languageOptions = useMemo(
+    () => withAll("All languages", options.languages, languageSearchKeywords),
+    [options.languages],
+  );
+  const topicOptions = useMemo(
+    () => withAll("All topics", options.topics, topicSearchKeywords),
+    [options.topics],
+  );
 
   const filters: SubmissionFilters = {
     platforms: platform === ALL ? [] : [platform],
     result,
-    languages: language === ALL ? [] : [language],
-    topics: topic === ALL ? [] : [topic],
+    languages: activeLanguage === ALL ? [] : [activeLanguage],
+    topics: activeTopic === ALL ? [] : [activeTopic],
     difficulties: difficulty === ALL ? [] : [difficulty as Difficulty],
   };
   const filtered = useMemo(
     () => sortSubmissions(filterSubmissions(allRows, filters), order),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [allRows, platform, result, language, topic, difficulty, order],
+    [allRows, platform, result, activeLanguage, activeTopic, difficulty, order],
   );
 
   const filtersActive =
@@ -122,8 +164,13 @@ export default function SubmissionsPage({ snapshots, onBack }: SubmissionsPagePr
           <ThemedSelect
             label="Filter by platform"
             value={platform}
-            options={withAll("All platforms", options.platforms)}
+            options={platformOptions}
             onChange={change(setPlatform)}
+            searchable={platformOptions.length > MAX_DROPDOWN_ENTRIES}
+            searchPlaceholder="Search platforms…"
+            maxVisible={
+              platformOptions.length > MAX_DROPDOWN_ENTRIES ? MAX_DROPDOWN_ENTRIES : undefined
+            }
           />
         </div>
         <div className={styles.field}>
@@ -139,21 +186,28 @@ export default function SubmissionsPage({ snapshots, onBack }: SubmissionsPagePr
           <span>Language</span>
           <ThemedSelect
             label="Filter by language"
-            value={language}
-            options={withAll("All languages", options.languages)}
+            value={activeLanguage}
+            options={languageOptions}
             onChange={change(setLanguage)}
+            searchable={languageOptions.length > MAX_DROPDOWN_ENTRIES}
+            searchPlaceholder="Search languages…"
+            maxVisible={
+              languageOptions.length > MAX_DROPDOWN_ENTRIES ? MAX_DROPDOWN_ENTRIES : undefined
+            }
           />
         </div>
         <div className={styles.field}>
           <span>Topic</span>
           <ThemedSelect
             label="Filter by topic"
-            value={topic}
-            options={withAll("All topics", options.topics)}
+            value={activeTopic}
+            options={topicOptions}
             onChange={change(setTopic)}
-            searchable
+            searchable={topicOptions.length > MAX_DROPDOWN_ENTRIES}
             searchPlaceholder="Search topics…"
-            maxVisible={3}
+            maxVisible={
+              topicOptions.length > MAX_DROPDOWN_ENTRIES ? MAX_DROPDOWN_ENTRIES : undefined
+            }
           />
         </div>
         <div className={styles.field}>
