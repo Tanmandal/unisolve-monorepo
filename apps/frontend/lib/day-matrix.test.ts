@@ -4,7 +4,7 @@ import type { PlatformData, Submission } from "./types";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 
-function submission(id: string, at: string, status: string): Submission {
+function submission(id: string, at: string | null, status: string): Submission {
   return {
     submission_id: id,
     problem_id: null,
@@ -344,5 +344,73 @@ describe("buildDayMatrix", () => {
     expect(byDay("2026-12-24")).toBe(5);
     // Idempotent: a second pass does not move anything again.
     expect(normalizePlatformDays(normalized)).toBe(normalized);
+  });
+
+  it("assigns undated submissions to an exact remaining deficit day without guessing", () => {
+    const matrix = buildDayMatrix(
+      snapshot({
+        daily: { "2026-10-07": 3, "2026-12-25": 4 },
+        submissions: [
+          submission("u1", null, "Accepted"),
+          submission("u2", null, "Accepted"),
+          submission("u3", null, "Wrong Answer"),
+          submission("u4", null, "Partially Accepted"),
+          submission("d1", "2026-10-06T20:37:00Z", "Wrong Answer"),
+          submission("d2", "2026-10-06T19:33:00Z", "Accepted"),
+          submission("d3", "2026-10-06T19:32:00Z", "Partially Accepted"),
+        ],
+      }),
+      NOW,
+    );
+
+    const byDate = Object.fromEntries(matrix.days.map((day) => [day.date, day]));
+    expect(byDate["2026-10-07"]).toMatchObject({
+      total: 3,
+      accepted: 1,
+      failed: 2,
+      splitKnown: true,
+    });
+    expect(byDate["2026-12-25"]).toMatchObject({
+      total: 4,
+      accepted: 2,
+      failed: 2,
+      splitKnown: true,
+    });
+  });
+
+  it("assigns leading undated submissions to recent deficits even when older days lack submissions", () => {
+    const matrix = buildDayMatrix(
+      snapshot({
+        daily: { "2025-05-01": 3, "2026-10-07": 1, "2026-12-25": 2 },
+        submissions: [
+          submission("u1", null, "Accepted"),
+          submission("u2", null, "Wrong Answer"),
+          submission("d1", "2026-10-06T20:37:00Z", "Accepted"),
+        ],
+      }),
+      NOW,
+    );
+
+    const byDate = Object.fromEntries(matrix.days.map((day) => [day.date, day]));
+    expect(byDate["2025-05-01"]).toMatchObject({ total: 3, accepted: null, splitKnown: false });
+    expect(byDate["2026-10-07"]).toMatchObject({ total: 1, accepted: 1, failed: 0, splitKnown: true });
+    expect(byDate["2026-12-25"]).toMatchObject({ total: 2, accepted: 1, failed: 1, splitKnown: true });
+  });
+
+  it("leaves deficit days unknown when undated submissions do not match the deficit count", () => {
+    const matrix = buildDayMatrix(
+      snapshot({
+        daily: { "2026-12-25": 4 },
+        submissions: [submission("u1", null, "Accepted"), submission("u2", null, "Wrong Answer")],
+      }),
+      NOW,
+    );
+
+    expect(matrix.days[0]).toMatchObject({
+      date: "2026-12-25",
+      total: 4,
+      accepted: null,
+      splitKnown: false,
+    });
   });
 });
