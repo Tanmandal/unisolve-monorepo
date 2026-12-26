@@ -1,6 +1,6 @@
 import { isAcceptedStatus } from "./derived-stats";
 import type { Difficulty, PlatformData, SolvedProblem } from "./types";
-import { canonicalTopic, languageFamily } from "./unified-analytics";
+import { canonicalTopic, languageFamily, type LabelNormalizer } from "./unified-analytics";
 
 export interface SubmissionRow {
   id: string;
@@ -45,8 +45,18 @@ function indexProblems(problems: SolvedProblem[]) {
   return { byId, byTitle };
 }
 
+export interface BuildSubmissionRowOptions {
+  normalizeTopic?: LabelNormalizer;
+  normalizeLanguage?: LabelNormalizer;
+}
+
 /** Every recent submission from every platform, enriched with difficulty and topics. */
-export function buildSubmissionRows(snapshots: PlatformData[]): SubmissionRow[] {
+export function buildSubmissionRows(
+  snapshots: PlatformData[],
+  options: BuildSubmissionRowOptions = {},
+): SubmissionRow[] {
+  const normalizeTopic = options.normalizeTopic ?? canonicalTopic;
+  const normalizeLanguage = options.normalizeLanguage ?? languageFamily;
   const rows: SubmissionRow[] = [];
   for (const snapshot of snapshots) {
     const { byId, byTitle } = indexProblems(snapshot.solved_problems ?? []);
@@ -64,13 +74,19 @@ export function buildSubmissionRows(snapshots: PlatformData[]): SubmissionRow[] 
         platform: snapshot.platform,
         title: submission.problem_title,
         url: submission.problem_url ?? problem?.problem_url ?? null,
-        language: submission.language ? languageFamily(submission.language) : null,
+        language: submission.language ? normalizeLanguage(submission.language) : null,
         status: submission.status,
         accepted: isAcceptedStatus(submission.status),
         at: submission.submitted_at,
         ms,
         difficulty: problem?.difficulty ?? "unknown",
-        topics: [...new Set((problem?.topics ?? []).map(canonicalTopic))],
+        topics: [
+          ...new Set(
+            (problem?.topics ?? [])
+              .map((raw) => normalizeTopic(raw))
+              .filter((topic) => topic !== ""),
+          ),
+        ],
       });
     }
   }

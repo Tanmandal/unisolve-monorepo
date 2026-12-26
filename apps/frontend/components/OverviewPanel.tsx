@@ -12,6 +12,10 @@ import {
   recentActivity,
 } from "@/lib/unified-analytics";
 import { deriveUnifiedStats } from "@/lib/unified-stats";
+import {
+  useBackgroundLanguageGrouping,
+  useBackgroundTopicGrouping,
+} from "@/lib/use-background-grouping";
 import type { PlatformState } from "@/lib/use-dashboard-data";
 import { LanguagesCard, TopicsCard } from "./AnalyticsCards";
 import { ContestRoster } from "./ContestPanel";
@@ -77,12 +81,17 @@ export default function OverviewPanel({
   const analyticsSnapshots = loaded.map((snapshot) =>
     withFallbackAnalytics(snapshot, fallbackAnalyticsFor(snapshot)),
   );
-  const topics = mergeTopics(analyticsSnapshots);
+  // Two independent background loops off the main render pass: values render immediately
+  // and auto-update as each loop resolves groups.
+  const { normalize: normalizeTopic } = useBackgroundTopicGrouping(analyticsSnapshots);
+  const { normalize: normalizeLanguage } = useBackgroundLanguageGrouping(analyticsSnapshots);
+
+  const topics = mergeTopics(analyticsSnapshots, normalizeTopic);
   const topicPlatforms = analyticsSnapshots
     .filter((snapshot) => Object.keys(snapshot.statistics.topic_stats ?? {}).length > 0)
     .map((snapshot) => snapshot.platform);
-  const languageRows = languageShares(mergeLanguages(analyticsSnapshots));
-  const recent = recentActivity(loaded, 8);
+  const languageRows = languageShares(mergeLanguages(analyticsSnapshots, normalizeLanguage));
+  const recent = recentActivity(loaded, 8, normalizeLanguage);
   const hasAnalytics = stats.difficulty !== null || topics.length > 0 || languageRows.length > 0;
 
   return (
