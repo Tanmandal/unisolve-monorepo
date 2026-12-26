@@ -11,12 +11,13 @@ Run from apps/backend:   pytest tests/codechef/test_codechef_fetch_all.py
 """
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from app.config import Settings
 from app.models.common import CollectionStatus, PlatformData
+from app.scrapers.codechef import parser
 from app.scrapers.codechef.exceptions import RequestError, UserNotFoundError
 from app.scrapers.codechef.queries import SITE_TIMEZONE
 from app.scrapers.codechef.scraper import CodeChefScraper
@@ -359,3 +360,42 @@ async def test_user_not_found_propagates():
     async with scraper_for(client, store) as scraper:
         with pytest.raises(UserNotFoundError):
             await scraper.fetch_all(previous=None)
+
+
+def test_parse_site_time_parses_relative_times_from_server_time():
+    ref = ist(2026, 12, 26, 14, 30)
+    assert parser.parse_site_time("just now", now=ref) == ist(2026, 12, 26, 14, 30)
+    assert parser.parse_site_time("30 secs ago", now=ref) == ist(2026, 12, 26, 14, 29)
+    assert parser.parse_site_time("5 mins ago", now=ref) == ist(2026, 12, 26, 14, 25)
+    assert parser.parse_site_time("a minute ago", now=ref) == ist(2026, 12, 26, 14, 29)
+    assert parser.parse_site_time("an hour ago", now=ref) == ist(2026, 12, 26, 13, 30)
+    assert parser.parse_site_time("20 hours ago", now=ref) == ist(2026, 12, 25, 18, 30)
+    assert parser.parse_site_time("21 hrs ago", now=ref) == ist(2026, 12, 25, 17, 30)
+    assert parser.parse_site_time("2 days ago", now=ref) == ist(2026, 12, 24, 14, 30)
+    assert parser.parse_site_time("unknown", now=ref) is None
+
+
+async def test_fetch_all_resolves_relative_submission_times():
+    before = datetime.now(UTC).replace(second=0, microsecond=0)
+    rel_row = (
+        "<tr>"
+        "<td title='20 hours ago'><span class='tooltiptext'>20 hours ago</span></td>"
+        "<td title='COMPILER'><a href='/problems/COMPILER'>COMPILER</a></td>"
+        "<td title='(100)'><span title='accepted'></span></td>"
+        "<td title='JAVA'>JAVA</td>"
+        "<td><a class='disabled'>View</a></td>"
+        "</tr>"
+    )
+    pages = {0: page([rel_row], max_page=1), 1: EMPTY_PAGE}
+    client = FakeClient(pages)
+    store = FakeStore()
+
+    async with scraper_for(client, store) as scraper:
+        data = await scraper.fetch_all(previous=None)
+
+    after = datetime.now(UTC).replace(second=0, microsecond=0)
+    assert len(data.recent_submissions) == 1
+    sub = data.recent_submissions[0]
+    assert sub.submitted_at is not None
+    assert not sub.submission_id.endswith("@unknown")
+    assert before - timedelta(hours=20) <= sub.submitted_at <= after - timedelta(hours=20)

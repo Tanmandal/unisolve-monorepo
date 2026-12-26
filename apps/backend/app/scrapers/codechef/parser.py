@@ -7,7 +7,7 @@ endpoint returns JSON whose `content` field is an HTML table.
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -28,23 +28,48 @@ _HEATMAP = TypeAdapter(list[CCHeatmapDay])
 
 # "08:38 PM 25/03/26" (DD/MM/YY). Parsed by hand: strptime's %p depends on the locale.
 _TIME_RE = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*([AP]M)\s+(\d{1,2})/(\d{1,2})/(\d{2})\s*$", re.I)
+_JUST_NOW_RE = re.compile(r"^\s*(?:just\s+now|a\s+moment\s+ago|moments?\s+ago)\s*$", re.I)
+_RELATIVE_RE = re.compile(
+    r"^\s*(\d+|an?)\s+(sec(?:ond)?s?|min(?:ute)?s?|h(?:ou)?rs?|days?)\s+ago\s*$",
+    re.I,
+)
 _SCORE_RE = re.compile(r"\((\d+)\)")
 _SOLUTION_RE = re.compile(r"/viewsolution/(\d+)")
 _PROBLEM_HREF_RE = re.compile(r"^/(?:([^/]+)/)?problems/([^/?#]+)")
 
 
 # ---- helpers -------------------------------------------------------------------
-def parse_site_time(text: str | None) -> datetime | None:
-    """CodeChef's displayed time -> timezone-aware (IST) datetime; None if unparseable."""
-    match = _TIME_RE.match(text or "")
-    if not match:
+def parse_site_time(text: str | None, *, now: datetime | None = None) -> datetime | None:
+    """CodeChef's displayed time (absolute or relative like '20 hours ago') -> IST datetime."""
+    raw = text or ""
+    match = _TIME_RE.match(raw)
+    if match:
+        hour, minute, meridiem, day, month, year = match.groups()
+        hour_24 = int(hour) % 12 + (12 if meridiem.upper() == "PM" else 0)
+        try:
+            return datetime(2000 + int(year), int(month), int(day), hour_24, int(minute), tzinfo=SITE_TIMEZONE)
+        except ValueError:
+            return None
+
+    ref = now.astimezone(SITE_TIMEZONE) if now is not None else datetime.now(SITE_TIMEZONE)
+    if _JUST_NOW_RE.match(raw):
+        return ref.replace(second=0, microsecond=0)
+
+    rel = _RELATIVE_RE.match(raw)
+    if not rel:
         return None
-    hour, minute, meridiem, day, month, year = match.groups()
-    hour_24 = int(hour) % 12 + (12 if meridiem.upper() == "PM" else 0)
-    try:
-        return datetime(2000 + int(year), int(month), int(day), hour_24, int(minute), tzinfo=SITE_TIMEZONE)
-    except ValueError:
-        return None
+    amount_raw, unit_raw = rel.groups()
+    amount = 1 if amount_raw.lower() in ("a", "an") else int(amount_raw)
+    unit_key = unit_raw[0].lower()
+    if unit_key == "s":
+        delta = timedelta(seconds=amount)
+    elif unit_key == "m":
+        delta = timedelta(minutes=amount)
+    elif unit_key == "h":
+        delta = timedelta(hours=amount)
+    else:
+        delta = timedelta(days=amount)
+    return (ref - delta).replace(second=0, microsecond=0)
 
 
 def _first_int(pattern: str, text: str) -> int | None:
@@ -109,14 +134,14 @@ def parse_profile(html: str, requested_handle: str) -> CCProfile:
 
 
 # ---- /recent/user ----------------------------------------------------------------
-def parse_submission_rows(content_html: str) -> list[CCSubmission]:
+def parse_submission_rows(content_html: str, *, now: datetime | None = None) -> list[CCSubmission]:
     soup = BeautifulSoup(content_html or "", "html.parser")
     rows: list[CCSubmission] = []
     for tr in soup.select("table.dataTable tr"):
         cells = tr.find_all("td", recursive=False)
         if len(cells) < 5:  # header row or filler
             continue
-        time_text = (cells[0].get("title") or "").strip() or None
+        time_text = (cells[0].get("title") or cells[0].get_text(" ", strip=True) or "").strip() or None
         link = cells[1].find("a")
         href_match = _PROBLEM_HREF_RE.match(link.get("href", "")) if link else None
         code = (cells[1].get("title") or cells[1].get_text(strip=True)).strip()
@@ -129,7 +154,7 @@ def parse_submission_rows(content_html: str) -> list[CCSubmission]:
         rows.append(
             CCSubmission(
                 time_text=time_text,
-                submitted_at=parse_site_time(time_text),
+                submitted_at=parse_site_time(time_text, now=now),
                 problem_code=code,
                 contest_code=href_match.group(1) if href_match else None,
                 result=(status_icon.get("title") if status_icon else "") or "",
@@ -141,7 +166,7 @@ def parse_submission_rows(content_html: str) -> list[CCSubmission]:
     return rows
 
 
-def parse_submissions_payload(payload: Any) -> CCSubmissionsPage:
+def parse_submissions_payload(payload: Any, *, now: datetime | None = None) -> CCSubmissionsPage:
     if not isinstance(payload, dict) or "content" not in payload:
         raise ResponseParsingError("CodeChef submissions response had no 'content' field.")
     max_page = payload.get("max_page")
@@ -149,4 +174,7 @@ def parse_submissions_payload(payload: Any) -> CCSubmissionsPage:
         max_page = int(max_page) if max_page is not None else None
     except (TypeError, ValueError) as exc:
         raise ResponseParsingError("CodeChef submissions 'max_page' is not a number.") from exc
-    return CCSubmissionsPage(max_page=max_page, submissions=parse_submission_rows(str(payload["content"])))
+    return CCSubmissionsPage(
+        max_page=max_page,
+        submissions=parse_submission_rows(str(payload["content"]), now=now),
+    )

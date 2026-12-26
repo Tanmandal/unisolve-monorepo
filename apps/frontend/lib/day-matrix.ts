@@ -124,6 +124,55 @@ function neighborCandidates(
   return candidates;
 }
 
+interface DeficitDay {
+  date: string;
+  need: number;
+}
+
+function collectUndated(submissions: Submission[]): {
+  all: Submission[];
+  leading: Submission[];
+  newestDatedDay: string | null;
+} {
+  const all: Submission[] = [];
+  const leading: Submission[] = [];
+  let sawDated = false;
+  let newestDatedMs = Number.NEGATIVE_INFINITY;
+
+  for (const sub of submissions) {
+    const ms = sub.submitted_at ? Date.parse(sub.submitted_at) : Number.NaN;
+    if (Number.isNaN(ms)) {
+      all.push(sub);
+      if (!sawDated) leading.push(sub);
+    } else {
+      sawDated = true;
+      if (ms > newestDatedMs) newestDatedMs = ms;
+    }
+  }
+
+  return {
+    all,
+    leading,
+    newestDatedDay: Number.isFinite(newestDatedMs) ? isoDay(newestDatedMs) : null,
+  };
+}
+
+function assignUndatedToDeficits(
+  undated: Submission[],
+  deficits: DeficitDay[],
+  movedMs: Map<Submission, number>,
+): void {
+  // Assign newest-first so leading rows in newest-first feeds map to the most recent day.
+  const newestFirst = [...deficits].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  let offset = 0;
+  for (const { date, need } of newestFirst) {
+    const noonMs = dayStartMs(date) + DAY_MS / 2;
+    for (let i = 0; i < need && offset < undated.length; i += 1, offset += 1) {
+      movedMs.set(undated[offset], noonMs);
+    }
+  }
+}
+
 /**
  * Reconciles a platform's calendar days with its submission timestamps when a platform
  * bucketed its calendar in a site timezone (for example IST) while submissions carry UTC
@@ -132,8 +181,11 @@ function neighborCandidates(
  * with more verdicts than its own calendar counted.
  *
  * For every day with unaccounted volume (calendar total above the submissions seen on it),
- * oldest first, orphan verdicts are moved in from an adjacent day when one has excess. The
- * move happens inside this single platform's snapshot only, never across platforms.
+ * oldest first, orphan verdicts are moved in from an adjacent day when one has excess. If
+ * any calendar deficit still remains and undated submissions (`submitted_at: null`, such as
+ * relative-time entries) account for the deficit 1-to-1 without ambiguity, they are placed
+ * onto those deficit days. The reconciliation happens inside this single platform's snapshot
+ * only, never across platforms.
  */
 export function normalizePlatformDays(snapshot: PlatformData): PlatformData {
   if (reconciledSnapshots.has(snapshot)) return snapshot;
@@ -182,6 +234,29 @@ export function normalizePlatformDays(snapshot: PlatformData): PlatformData {
       target.sort((a, b) => a.ms - b.ms);
       buckets.set(date, target);
       need -= take;
+    }
+  }
+
+  const remainingDeficits: DeficitDay[] = [];
+  let totalDeficit = 0;
+  for (const [date, count] of calendar) {
+    const need = count - (buckets.get(date)?.length ?? 0);
+    if (need > 0) {
+      remainingDeficits.push({ date, need });
+      totalDeficit += need;
+    }
+  }
+
+  if (remainingDeficits.length > 0) {
+    const { all, leading, newestDatedDay } = collectUndated(snapshot.recent_submissions);
+    if (all.length > 0 && all.length === totalDeficit) {
+      assignUndatedToDeficits(all, remainingDeficits, movedMs);
+    } else if (leading.length > 0 && newestDatedDay !== null) {
+      const recentDeficits = remainingDeficits.filter((d) => d.date >= newestDatedDay);
+      const recentNeed = recentDeficits.reduce((sum, d) => sum + d.need, 0);
+      if (recentNeed > 0 && leading.length === recentNeed) {
+        assignUndatedToDeficits(leading, recentDeficits, movedMs);
+      }
     }
   }
 
