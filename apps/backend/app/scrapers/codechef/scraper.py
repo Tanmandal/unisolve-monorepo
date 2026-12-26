@@ -49,6 +49,7 @@ from app.scrapers.codechef.exceptions import (
     UserNotFoundError,
 )
 from app.scrapers.codechef.models import CCProfile, CCSubmission
+from app.scrapers.codechef.queries import SITE_TIMEZONE
 from app.storage.exceptions import SnapshotCorruptedError
 
 _UNSET: Any = object()  # sentinel: load the previous snapshot from storage
@@ -260,8 +261,9 @@ class CodeChefScraper:
             return False
 
         # Page 0 first: raises if it fails (nothing to merge yet).
+        fetch_now = datetime.now(SITE_TIMEZONE)
         payload = await self._client.get_recent_submissions(handle, 0)
-        first = parser.parse_submissions_payload(payload)
+        first = parser.parse_submissions_payload(payload, now=fetch_now)
 
         if absorb(first.submissions) or not first.submissions:
             # Overlapped the stored history on page 0, or the history is empty.
@@ -310,7 +312,7 @@ class CodeChefScraper:
                     stop_batch = True
                     break
                 try:
-                    page_result = parser.parse_submissions_payload(result)
+                    page_result = parser.parse_submissions_payload(result, now=fetch_now)
                 except ResponseParsingError as exc:
                     if fail_fast:
                         raise
