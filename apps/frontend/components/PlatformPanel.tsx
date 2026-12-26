@@ -26,6 +26,9 @@ function difficultyNoteFor(platform: string, counted: boolean): string | null {
   if (platform.toLowerCase() === "codeforces") {
     return "Codeforces has no difficulty labels: problems are bucketed by rating (≤1200 easy, ≤1900 medium, above hard); unrated ones are unclassified.";
   }
+  if (platform.toLowerCase() === "atcoder") {
+    return "AtCoder has no difficulty labels: problems are bucketed by estimated difficulty (≤800 easy, ≤1600 medium, above hard); ones without an estimate are unclassified.";
+  }
   if (platform.toLowerCase() === "dmoj") {
     return "DMOJ has no difficulty labels: problems are bucketed by points (≤10 easy, ≤20 medium, above hard); ones without a point value are unclassified.";
   }

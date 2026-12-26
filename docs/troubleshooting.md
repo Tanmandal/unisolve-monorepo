@@ -106,6 +106,18 @@ See [Codeforces]({{ site.baseurl }}{% link configuration/codeforces.md %}) and [
 | `CodeChef rate limit or bot challenge (HTTP ...).` | CodeChef's protection blocked the requests. Wait a while and try again. You can also set `ALLOW_PARTIAL_SNAPSHOTS=true` (see [Storage]({{ site.baseurl }}{% link configuration/storage.md %})). |
 | `CodeChef page is not a user profile (layout may have changed).` | CodeChef may have changed its website, or the username is wrong. Check the username first. If it is right, report it. |
 
+### AtCoder
+
+See [AtCoder]({{ site.baseurl }}{% link configuration/atcoder.md %}).
+
+| Message | What to do |
+|---------|------------|
+| `No AtCoder username given and ATCODER_USERNAME is not set.` | `ATCODER_USERNAME` is blank. Fill it in and restart. |
+| `AtCoder user '<handle>' was not found.` or `AtCoder user was not found.` | The handle is misspelled. Compare it with your profile address. |
+| `AtCoder rate limit or outage (HTTP ...).` | AtCoder Problems is limiting requests or is down. Wait and try again. |
+| `AtCoder API error: ...` | AtCoder Problems reported a problem of its own. The text after the colon is its own message. |
+| `Fetching AtCoder submissions from ... failed (...); the stored AtCoder data was not modified.` or `The incremental AtCoder fetch did not reach the end of the history; the stored AtCoder data was not modified.` | An update did not finish, so UniSolve kept your previous saved stats. Try again later. |
+
 ### CSES
 
 See [CSES]({{ site.baseurl }}{% link configuration/cses.md %}).

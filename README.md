@@ -1,6 +1,6 @@
 # Developer Profile Aggregator
 
-An open-source, self-hostable dashboard that aggregates your coding statistics from Codeforces, CodeChef, DMOJ, LeetCode, GeeksforGeeks, NeetCode, CSES, Naukri Code360 and HackerRank, and saves them in a GitHub Gist.
+An open-source, self-hostable dashboard that aggregates your coding statistics from Codeforces, AtCoder, CodeChef, DMOJ, LeetCode, GeeksforGeeks, NeetCode, CSES, Naukri Code360 and HackerRank, and saves them in a GitHub Gist.
 
 **Documentation:** https://sinster23.github.io/unisolve-monorepo
 
@@ -103,6 +103,7 @@ UniSolve can run on Vercel (using `vercel.json`), in Docker (`docker compose up 
 | Platform | What you need in `.env` |
 |----------|-------------------------|
 | Codeforces | Username |
+| AtCoder | Username |
 | CodeChef | Username |
 | DMOJ | Username (optional API token) |
 | LeetCode | Username. A password or browser cookies give the full solved history. |
@@ -118,7 +119,9 @@ Per-platform setup is in the [documentation](https://sinster23.github.io/unisolv
 
 ## Disclaimer
 
-UniSolve is an independent, community-maintained open-source project. It is **not** affiliated with, endorsed by, or sponsored by Codeforces, CodeChef, DMOJ, LeetCode, GeeksforGeeks, CSES, NeetCode, Naukri Code360, HackerRank, GitHub, or any other third-party platform. All product names, logos, and trademarks belong to their respective owners. Please review and comply with each platform's Terms of Service independently before connecting it.
+UniSolve is an independent, community-maintained open-source project. It is **not** affiliated with, endorsed by, or sponsored by Codeforces, AtCoder, CodeChef, DMOJ, LeetCode, GeeksforGeeks, CSES, NeetCode, Naukri Code360, HackerRank, GitHub, or any other third-party platform. All product names, logos, and trademarks belong to their respective owners. Please review and comply with each platform's Terms of Service independently before connecting it.
+
+AtCoder data is provided by the community-run [AtCoder Problems](https://kenkoooo.com/atcoder/) API by [kenkoooo](https://github.com/kenkoooo); thanks to its authors and contributors. AtCoder Problems is not affiliated with AtCoder or UniSolve.
 
 ## License
 

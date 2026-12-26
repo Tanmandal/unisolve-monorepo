@@ -105,6 +105,7 @@ Three cards show how your solving breaks down.
 
 - **Challenge Mix:** your solved problems split into easy, medium and hard. Where a platform does not label difficulty, its problems show as *Unclassified*.
   - **Codeforces** has no difficulty labels, so problems are grouped by rating: up to 1200 is easy, up to 1900 is medium, and higher is hard. Problems without a rating are unclassified.
+  - **AtCoder** also has no difficulty labels, so problems are grouped by estimated difficulty: up to 800 is easy, up to 1600 is medium, and higher is hard. Problems without an estimate are unclassified.
   - **DMOJ** also has no difficulty labels, so problems are grouped by points: up to 10 points is easy, up to 20 is medium, and higher is hard. Problems without a point value are unclassified.
 - **Top Topics:** the topics you have solved the most, such as Array or Graph. Only platforms that report topics contribute, and a note says which ones.
 - **Languages Used:** the share of your solves in each programming language. The top four are listed, and the rest are grouped as *Other*.
