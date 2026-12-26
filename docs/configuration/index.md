@@ -39,6 +39,7 @@ GITHUB_TOKEN=ghp_abc123...
 | Platform | What you need | Difficulty |
 |----------|---------------|------------|
 | [Codeforces]({{ site.baseurl }}{% link configuration/codeforces.md %}) | Username | Easy |
+| [AtCoder]({{ site.baseurl }}{% link configuration/atcoder.md %}) | Username | Easy |
 | [CodeChef]({{ site.baseurl }}{% link configuration/codechef.md %}) | Username | Easy |
 | [DMOJ]({{ site.baseurl }}{% link configuration/dmoj.md %}) | Username | Easy |
 | [LeetCode]({{ site.baseurl }}{% link configuration/leetcode.md %}) | Username. A password or browser cookies give you the full history. | Medium |

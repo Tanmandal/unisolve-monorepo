@@ -10,7 +10,7 @@ nav_order: 1
 
 # UniSolve
 
-<p class="us-lede">UniSolve is a dashboard you run yourself. It collects your coding stats from sites like LeetCode, Codeforces, CodeChef, GeeksforGeeks, CSES, NeetCode, Naukri Code360, DMOJ and HackerRank, and shows them together on one page.</p>
+<p class="us-lede">UniSolve is a dashboard you run yourself. It collects your coding stats from sites like LeetCode, Codeforces, AtCoder, CodeChef, GeeksforGeeks, CSES, NeetCode, Naukri Code360, DMOJ and HackerRank, and shows them together on one page.</p>
 
 <div class="us-actions" markdown="1">
 

@@ -42,6 +42,15 @@ def test_username_and_blank_values():
     assert s.is_platform_configured("codeforces") is False
 
 
+def test_atcoder_configured_by_username():
+    s = Settings(github_token=SecretStr("t"), atcoder_username="tourist", _env_file=None)
+    assert s.has_atcoder_username is True
+    assert s.is_platform_configured("atcoder") is True
+    blank = Settings(github_token=SecretStr("t"), atcoder_username="  ", _env_file=None)
+    assert blank.has_atcoder_username is False
+    assert blank.is_platform_configured("atcoder") is False
+
+
 def test_code360_configured_by_both_cookies():
     s = Settings(
         github_token=SecretStr("t"),
