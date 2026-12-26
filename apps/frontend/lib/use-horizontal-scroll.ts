@@ -46,6 +46,7 @@ export function useHorizontalScroll(
     }
     const { scrollLeft, scrollWidth, clientWidth } = element;
     const scrollable = scrollWidth - clientWidth > threshold;
+    if (!scrollable && scrollLeft !== 0) element.scrollLeft = 0;
     const left = scrollable && scrollLeft > threshold;
     const right = scrollable && scrollLeft + clientWidth < scrollWidth - threshold;
     setEdges((prev) =>
